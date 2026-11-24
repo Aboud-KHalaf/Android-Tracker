@@ -84,7 +84,7 @@ object ProgramImportPrompt {
         $EXAMPLE_PLACEHOLDER
         ```
 
-        After the JSON, tell me to copy it and paste it into the app's "Import with AI" screen. If I ask for changes later, reply with the complete updated JSON again.
+        After the JSON, tell me to copy it and paste it into the app's import screen. If I ask for changes later, reply with the complete updated JSON again.
 
         Start now with your first questions.
     """.trimIndent().replace(EXAMPLE_PLACEHOLDER, EXAMPLE_JSON)
