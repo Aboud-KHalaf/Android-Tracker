@@ -886,4 +886,47 @@
     <string name="action_close">إغلاق</string>
     <string name="export_column_one_rep_max_kg">أقصى تكرار واحد تقديري (كغ)</string>
     <string name="export_unit_bodyweight">× وزن الجسم</string>
+    <!-- Import a program with AI -->
+    <string name="program_import_entry">إنشاء بالذكاء الاصطناعي</string>
+    <string name="program_import_entry_body">أجب عن أسئلة مساعد ذكاء اصطناعي، واختر نظام التدريب، ثم استورد البرنامج الذي يكتبه.</string>
+    <string name="program_import_title">استيراد بالذكاء الاصطناعي</string>
+    <string name="program_import_step_prompt_title">١. انسخ البرومبت</string>
+    <string name="program_import_step_prompt_body">الصقه في أي مساعد ذكاء اصطناعي مثل Gemini أو ChatGPT. سيسألك عن هدفك وخبرتك وجدولك والمعدات المتاحة، ويتيح لك اختيار نظام التدريب، ثم يكتب برنامجك بصيغة JSON.</string>
+    <string name="program_import_copy_prompt">نسخ البرومبت</string>
+    <string name="program_import_prompt_copied">تم نسخ البرومبت</string>
+    <string name="program_import_step_paste_title">٢. الصق النتيجة</string>
+    <string name="program_import_step_paste_body">انسخ كود JSON الذي يعطيك إياه المساعد والصقه هنا.</string>
+    <string name="program_import_input_label">JSON البرنامج</string>
+    <string name="program_import_paste">لصق</string>
+    <string name="program_import_clear">مسح</string>
+    <string name="program_import_errors_title">لا يمكن استيراد هذا بعد</string>
+    <string name="program_import_errors_body">اطلب من المساعد إصلاح ما يلي وإرسال كود JSON كاملًا مرة أخرى.</string>
+    <string name="program_import_preview_title">جاهز للاستيراد</string>
+    <string name="program_import_library_hint">تُستخدم التمارين الموجودة في مكتبتك كما هي، وتُضاف التمارين الجديدة إليها.</string>
+    <string name="program_import_confirm">إنشاء البرنامج</string>
+    <string name="program_import_error_save">تعذّر حفظ البرنامج. حاول مرة أخرى.</string>
+    <plurals name="program_import_day_count">
+        <item quantity="zero">لا أيام</item>
+        <item quantity="one">يوم واحد</item>
+        <item quantity="two">يومان</item>
+        <item quantity="few">%d أيام</item>
+        <item quantity="many">%d يومًا</item>
+        <item quantity="other">%d يوم</item>
+    </plurals>
+    <string name="program_import_error_not_json">هذا ليس كود JSON لبرنامج. انسخ كتلة الكود كاملة التي كتبها المساعد.</string>
+    <string name="program_import_error_version">يستخدم هذا الكود صيغة أحدث (الإصدار %1$d). حدّث التطبيق أو اطلب من المساعد الإصدار 1.</string>
+    <string name="program_import_error_program_name">البرنامج بلا اسم.</string>
+    <string name="program_import_error_no_days">البرنامج بلا أيام تمرين.</string>
+    <string name="program_import_error_too_many_days">يمكن أن يحتوي البرنامج على %1$d يومًا كحد أقصى.</string>
+    <string name="program_import_error_day_name">اليوم %1$d بلا اسم.</string>
+    <string name="program_import_error_weekday">%1$s: «%2$s» ليس يومًا من أيام الأسبوع.</string>
+    <string name="program_import_error_duplicate_weekday">يوجد أكثر من يوم تمرين في %1$s.</string>
+    <string name="program_import_error_no_exercises">%1$s بلا تمارين.</string>
+    <string name="program_import_error_too_many_exercises">%1$s فيه أكثر من %2$d تمرينًا.</string>
+    <string name="program_import_error_exercise_name">%1$s: التمرين %2$d بلا اسم.</string>
+    <string name="program_import_error_type">%1$s: نوع غير معروف «%2$s».</string>
+    <string name="program_import_error_sets">%1$s: يجب أن تكون المجموعات من 1 إلى %2$d.</string>
+    <string name="program_import_error_reps">%1$s: يجب ألا تقل التكرارات عن 1.</string>
+    <string name="program_import_error_weight">%1$s: لا يمكن أن يكون الوزن سالبًا.</string>
+    <string name="program_import_error_duration">%1$s: يجب ألا تقل المدة عن ثانية واحدة.</string>
 </resources>

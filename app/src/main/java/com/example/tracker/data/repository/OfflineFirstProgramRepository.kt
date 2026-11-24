@@ -5,10 +5,14 @@ import com.example.tracker.core.IdGenerator
 import com.example.tracker.core.TimeProvider
 import com.example.tracker.data.local.SyncMetadata
 import com.example.tracker.data.local.TrackerDatabase
+import com.example.tracker.data.local.entity.ExerciseEntity
 import com.example.tracker.data.local.entity.PlanEntity
+import com.example.tracker.data.local.entity.PlanExerciseEntity
 import com.example.tracker.data.local.entity.ProgramEntity
 import com.example.tracker.domain.model.Program
 import com.example.tracker.domain.model.WorkoutPlan
+import com.example.tracker.domain.program.ExerciseDraft
+import com.example.tracker.domain.program.ProgramDraft
 import com.example.tracker.domain.program.orderDays
 import com.example.tracker.domain.repository.ProgramRepository
 import java.time.DayOfWeek
@@ -25,6 +29,7 @@ class OfflineFirstProgramRepository(
 
     private val programDao = database.programDao()
     private val planDao = database.planDao()
+    private val exerciseDao = database.exerciseDao()
 
     override fun observePrograms(): Flow<List<Program>> =
         combine(programDao.observeAll(), planDao.observeSummaries()) { programs, plans ->
@@ -49,6 +54,67 @@ class OfflineFirstProgramRepository(
                 },
             )
             id
+        }
+    }
+
+    override suspend fun importProgram(draft: ProgramDraft): String {
+        val programName = requireName(draft.name)
+        require(draft.days.isNotEmpty()) { "A program needs at least one day" }
+        val weekdays = draft.days.mapNotNull { it.dayOfWeek }
+        require(weekdays.size == weekdays.toSet().size) { "Each weekday can have one training day: $weekdays" }
+        return database.withTransaction {
+            val now = now()
+            val programId = ids.newId()
+            val isFirst = programDao.getAll().none { it.isActive }
+            programDao.upsert(listOf(ProgramEntity(programId, programName, isActive = isFirst, SyncMetadata.created(now))))
+            val library = LibraryMatcher(exerciseDao.getAll(), now)
+            val plans = mutableListOf<PlanEntity>()
+            val planExercises = mutableListOf<PlanExerciseEntity>()
+            draft.days.forEachIndexed { dayIndex, day ->
+                val planId = ids.newId()
+                // Positions keep the draft's order instead of the default weekday order.
+                plans += PlanEntity(
+                    planId,
+                    requireName(day.name),
+                    programId,
+                    day.dayOfWeek?.value,
+                    SyncMetadata.created(now),
+                    position = dayIndex,
+                )
+                day.exercises.forEachIndexed { position, exercise ->
+                    planExercises += library.planExercise(planId, position, exercise)
+                }
+            }
+            exerciseDao.upsert(library.created)
+            planDao.upsertPlans(plans)
+            planDao.upsertPlanExercises(planExercises)
+            programId
+        }
+    }
+
+    /** Finds each drafted exercise in the library by name, creating the ones it lacks. */
+    private inner class LibraryMatcher(existing: List<ExerciseEntity>, private val now: Long) {
+        private val byName = existing.associateByTo(mutableMapOf()) { it.name.trim().lowercase() }
+        val created = mutableListOf<ExerciseEntity>()
+
+        fun planExercise(planId: String, position: Int, draft: ExerciseDraft): PlanExerciseEntity {
+            val exercise = byName.getOrPut(requireName(draft.name).lowercase()) {
+                ExerciseEntity(ids.newId(), requireName(draft.name), draft.type, SyncMetadata.created(now), draft.muscleGroup)
+                    .also { created += it }
+            }
+            // A library exercise may measure differently than drafted; keep what fits it.
+            val config = draft.config.forType(exercise.type)
+            return PlanExerciseEntity(
+                id = ids.newId(),
+                planId = planId,
+                exerciseId = exercise.id,
+                position = position,
+                targetSets = config.targetSets,
+                targetReps = config.targetReps,
+                targetWeightKg = config.targetWeightKg,
+                targetDurationSeconds = config.targetDurationSeconds,
+                sync = SyncMetadata.created(now),
+            )
         }
     }
 

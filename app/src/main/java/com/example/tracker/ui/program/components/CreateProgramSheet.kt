@@ -7,14 +7,20 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -39,13 +45,15 @@ import java.time.DayOfWeek
 
 /**
  * "New program": pick a split template, a name and the training days. Choosing a template
- * fills in its name and suggested days, which the user can then change.
+ * fills in its name and suggested days, which the user can then change. [onImportWithAi],
+ * when given, offers to have an AI chat write the whole program instead.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreateProgramSheet(
     onCreate: (ProgramSetup) -> Unit,
     onDismiss: () -> Unit,
+    onImportWithAi: (() -> Unit)? = null,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
@@ -59,8 +67,29 @@ fun CreateProgramSheet(
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.semantics { heading() },
             )
+            onImportWithAi?.let { ImportWithAiOption(onClick = it) }
             ProgramSetupForm(submitLabel = stringResource(R.string.create_program_confirm), onSubmit = onCreate)
         }
+    }
+}
+
+@Composable
+private fun ImportWithAiOption(onClick: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs)) {
+        OutlinedButton(
+            onClick = onClick,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = Dimens.minTouchTarget),
+        ) {
+            Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+            Text(stringResource(R.string.program_import_entry), modifier = Modifier.padding(start = MaterialTheme.spacing.sm))
+        }
+        Text(
+            text = stringResource(R.string.program_import_entry_body),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

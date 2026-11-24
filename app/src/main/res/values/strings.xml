@@ -814,4 +814,43 @@
     <string name="stat_color_red">Red</string>
     <string name="stat_color_pink">Pink</string>
     <string name="stat_color_purple">Purple</string>
+    <!-- Import a program with AI -->
+    <string name="program_import_entry">Create with AI</string>
+    <string name="program_import_entry_body">Answer an AI chat\'s questions, pick a training system, and import the program it writes.</string>
+    <string name="program_import_title">Import with AI</string>
+    <string name="program_import_step_prompt_title">1. Copy the prompt</string>
+    <string name="program_import_step_prompt_body">Paste it into any AI chat, such as Gemini or ChatGPT. It asks about your goal, experience, schedule and equipment, lets you choose a training system, then writes your program as JSON.</string>
+    <string name="program_import_copy_prompt">Copy prompt</string>
+    <string name="program_import_prompt_copied">Prompt copied</string>
+    <string name="program_import_step_paste_title">2. Paste the result</string>
+    <string name="program_import_step_paste_body">Copy the JSON the chat gives you and paste it here.</string>
+    <string name="program_import_input_label">Program JSON</string>
+    <string name="program_import_paste">Paste</string>
+    <string name="program_import_clear">Clear</string>
+    <string name="program_import_errors_title">This can\'t be imported yet</string>
+    <string name="program_import_errors_body">Ask the chat to fix these and send the complete JSON again.</string>
+    <string name="program_import_preview_title">Ready to import</string>
+    <string name="program_import_library_hint">Exercises already in your library are reused; new ones are added to it.</string>
+    <string name="program_import_confirm">Create program</string>
+    <string name="program_import_error_save">Couldn\'t save the program. Try again.</string>
+    <plurals name="program_import_day_count">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <string name="program_import_error_not_json">This isn\'t program JSON. Copy the whole code block the chat wrote.</string>
+    <string name="program_import_error_version">This JSON uses a newer format (version %1$d). Update the app, or ask the chat for version 1.</string>
+    <string name="program_import_error_program_name">The program has no name.</string>
+    <string name="program_import_error_no_days">The program has no training days.</string>
+    <string name="program_import_error_too_many_days">A program can have at most %1$d days.</string>
+    <string name="program_import_error_day_name">Day %1$d has no name.</string>
+    <string name="program_import_error_weekday">%1$s: “%2$s” isn\'t a weekday.</string>
+    <string name="program_import_error_duplicate_weekday">More than one day is on %1$s.</string>
+    <string name="program_import_error_no_exercises">%1$s has no exercises.</string>
+    <string name="program_import_error_too_many_exercises">%1$s has more than %2$d exercises.</string>
+    <string name="program_import_error_exercise_name">%1$s: exercise %2$d has no name.</string>
+    <string name="program_import_error_type">%1$s: unknown type “%2$s”.</string>
+    <string name="program_import_error_sets">%1$s: sets must be from 1 to %2$d.</string>
+    <string name="program_import_error_reps">%1$s: reps must be at least 1.</string>
+    <string name="program_import_error_weight">%1$s: weight can\'t be negative.</string>
+    <string name="program_import_error_duration">%1$s: the duration must be at least 1 second.</string>
 </resources>

@@ -1,6 +1,7 @@
 package com.example.tracker.domain.repository
 
 import com.example.tracker.domain.model.Program
+import com.example.tracker.domain.program.ProgramDraft
 import java.time.DayOfWeek
 import kotlinx.coroutines.flow.Flow
 
@@ -18,6 +19,13 @@ interface ProgramRepository {
      * value, and returns its id. The first program becomes the active one.
      */
     suspend fun createProgram(name: String, schedule: Map<DayOfWeek, String>): String
+    /**
+     * Saves [draft] as a new program in one step and returns its id: its days in the draft's
+     * order, each with its exercises and targets. Exercises are matched to the library by name,
+     * ignoring case; missing ones are added to it. The first program becomes the active one.
+     */
+    suspend fun importProgram(draft: ProgramDraft): String
+
     suspend fun renameProgram(id: String, name: String)
 
     /** Deletes the program with its days; another program becomes active if it was. */

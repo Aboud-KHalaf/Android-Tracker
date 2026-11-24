@@ -21,6 +21,10 @@ import com.example.tracker.ui.photos.photoCaptureScreen
 import com.example.tracker.ui.photos.progressPhotosScreen
 import com.example.tracker.ui.plan.navigateToPlan
 import com.example.tracker.ui.plan.planScreen
+import com.example.tracker.ui.program.ProgramDestination
+import com.example.tracker.ui.program.aiimport.ProgramImportDestination
+import com.example.tracker.ui.program.aiimport.navigateToProgramImport
+import com.example.tracker.ui.program.aiimport.programImportScreen
 import com.example.tracker.ui.program.navigateToProgram
 import com.example.tracker.ui.program.programScreen
 import com.example.tracker.ui.settings.navigateToSettings
@@ -62,6 +66,7 @@ fun TrackerNavHost(
             onOpenExerciseProgress = navController::navigateToExerciseDetails,
             onOpenWorkoutSummary = navController::navigateToWorkoutSummary,
             onOpenSettings = navController::navigateToSettings,
+            onImportProgram = navController::navigateToProgramImport,
         )
         historyScreen(onBack = navController::popBackStack, onOpenWorkout = navController::navigateToWorkoutSummary)
         workoutSummaryScreen(
@@ -98,6 +103,15 @@ fun TrackerNavHost(
             onDeleted = { navController.popBackStack(StatsDestination, inclusive = false) },
         )
         programScreen(onBack = navController::popBackStack, onOpenDay = navController::navigateToPlan)
+        programImportScreen(
+            onBack = navController::popBackStack,
+            // The new program takes the import screen's place, so Back from it returns Home.
+            onImported = { programId ->
+                navController.navigate(ProgramDestination(programId)) {
+                    popUpTo(ProgramImportDestination) { inclusive = true }
+                }
+            },
+        )
         planScreen(
             onBack = navController::popBackStack,
             onOpenWorkout = navController::navigateToActiveWorkout,

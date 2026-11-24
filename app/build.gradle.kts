@@ -146,6 +146,8 @@ dependencies {
     // Health Connect puts Guava in the app, which empties the ListenableFuture stub CameraX
     // compiles against; depending on that same Guava keeps ListenableFuture visible.
     implementation(libs.guava)
+    // Reads training programs pasted from an AI chat; see domain/program/ProgramJson.kt.
+    implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
