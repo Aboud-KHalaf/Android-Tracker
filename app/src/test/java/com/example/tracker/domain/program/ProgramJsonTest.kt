@@ -125,7 +125,7 @@ class ProgramJsonTest {
                 ProgramImportError.InvalidWeight("Fly"),
                 ProgramImportError.InvalidDuration("Hold"),
                 ProgramImportError.MissingDayName(2),
-                ProgramImportError.UnknownWeekday("2", "Funday"),
+                ProgramImportError.UnknownWeekday("#2", "Funday"),
                 ProgramImportError.NoExercises("Legs"),
                 ProgramImportError.DuplicateWeekday(MONDAY),
             ),

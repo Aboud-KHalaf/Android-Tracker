@@ -14,6 +14,7 @@ fun NavGraphBuilder.homeScreen(
     onOpenExerciseProgress: (exerciseId: String) -> Unit,
     onOpenSettings: () -> Unit,
     onOpenWorkoutSummary: (workoutId: String) -> Unit = {},
+    onImportProgram: () -> Unit = {},
 ) {
     composable<HomeDestination> {
         HomeRoute(
@@ -23,6 +24,7 @@ fun NavGraphBuilder.homeScreen(
             onOpenExerciseProgress = onOpenExerciseProgress,
             onOpenSettings = onOpenSettings,
             onOpenWorkoutSummary = onOpenWorkoutSummary,
+            onImportProgram = onImportProgram,
         )
     }
 }

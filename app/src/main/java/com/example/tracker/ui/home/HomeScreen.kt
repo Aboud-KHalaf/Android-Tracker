@@ -63,6 +63,7 @@ fun HomeRoute(
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenWorkoutSummary: (workoutId: String) -> Unit = {},
+    onImportProgram: () -> Unit = {},
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -85,6 +86,7 @@ fun HomeRoute(
             onStartWorkout = startWorkout,
             onResumeWorkout = onOpenWorkout,
             onCreateProgram = viewModel::onCreateProgram,
+            onImportProgram = onImportProgram,
             onOpenProgram = onOpenProgram,
             onOpenHistory = onOpenHistory,
             onOpenExerciseProgress = onOpenExerciseProgress,
@@ -101,6 +103,8 @@ data class HomeActions(
     val onStartWorkout: (planId: String) -> Unit = {},
     val onResumeWorkout: (workoutId: String) -> Unit = {},
     val onCreateProgram: (ProgramSetup) -> Unit = {},
+    /** Opens "Import with AI", where an AI chat writes the program. */
+    val onImportProgram: () -> Unit = {},
     val onOpenProgram: (programId: String) -> Unit = {},
     val onOpenHistory: () -> Unit = {},
     val onOpenExerciseProgress: (exerciseId: String) -> Unit = {},
@@ -149,6 +153,10 @@ fun HomeScreen(
                 actions.onCreateProgram(setup)
             },
             onDismiss = { showCreateProgram = false },
+            onImportWithAi = {
+                showCreateProgram = false
+                actions.onImportProgram()
+            },
         )
     }
 }

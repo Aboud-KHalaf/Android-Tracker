@@ -113,7 +113,7 @@ private class DraftReader {
     private fun readDay(dto: DayDto, dayNumber: Int): DayDraft {
         val name = dto.name?.trim().orEmpty()
         if (name.isEmpty()) errors += ProgramImportError.MissingDayName(dayNumber)
-        val label = name.ifEmpty { dayNumber.toString() }
+        val label = name.ifEmpty { "#$dayNumber" }
         val exerciseDtos = dto.exercises.orEmpty()
         when {
             exerciseDtos.isEmpty() -> errors += ProgramImportError.NoExercises(label)
