@@ -9,6 +9,8 @@ import com.example.tracker.ui.common.currentLocale
 import com.example.tracker.ui.common.fullName
 
 /** What the user reads for each import problem. */
+// One flat branch per error type; splitting it would only hide the mapping.
+@Suppress("CyclomaticComplexMethod")
 @Composable
 @ReadOnlyComposable
 fun ProgramImportError.message(): String = when (this) {
