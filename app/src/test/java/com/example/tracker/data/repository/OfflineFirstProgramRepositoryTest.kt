@@ -1,9 +1,15 @@
 package com.example.tracker.data.repository
 
 import com.example.tracker.data.local.TrackerDatabase
+import com.example.tracker.domain.model.ExerciseConfig
 import com.example.tracker.domain.model.ExerciseType
+import com.example.tracker.domain.model.MuscleGroup
+import com.example.tracker.domain.program.DayDraft
+import com.example.tracker.domain.program.ExerciseDraft
+import com.example.tracker.domain.program.ProgramDraft
 import java.time.DayOfWeek.FRIDAY
 import java.time.DayOfWeek.MONDAY
+import java.time.DayOfWeek.TUESDAY
 import java.time.DayOfWeek.WEDNESDAY
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -154,4 +160,95 @@ class OfflineFirstProgramRepositoryTest {
 
         programs.reorderDays(id, listOf(days[0]))
     }
+
+    @Test
+    fun importProgram_savesDaysInOrderWithTheirExercisesAndTargets() = runTest {
+        val id = programs.importProgram(
+            ProgramDraft(
+                name = "Upper / Lower",
+                days = listOf(
+                    DayDraft("Lower", TUESDAY, listOf(draftExercise("Squat", reps = 5))),
+                    DayDraft("Upper", MONDAY, listOf(draftExercise("Bench", reps = 8), plankDraft)),
+                    DayDraft("Extra", null, listOf(draftExercise("Curl", reps = 12))),
+                ),
+            ),
+        )
+
+        val program = programs.observeProgram(id).first()!!
+        assertEquals("Upper / Lower", program.name)
+        assertTrue(program.isActive)
+        assertEquals(listOf("Lower", "Upper", "Extra"), program.days.map { it.name })
+        assertEquals(listOf(TUESDAY, MONDAY, null), program.days.map { it.dayOfWeek })
+        val upper = plans.observePlan(program.days[1].id).first()!!
+        assertEquals(listOf("Bench", "Plank"), upper.exercises.map { it.exercise.name })
+        assertEquals(ExerciseConfig(4, 8, 60.0), upper.exercises[0].config)
+        assertEquals(ExerciseType.DURATION, upper.exercises[1].exercise.type)
+        val plank = OfflineFirstExerciseRepository(database, time, ids).observeExercise(upper.exercises[1].exercise.id)
+        assertEquals(MuscleGroup.CORE, plank.first()!!.muscleGroup)
+        assertEquals(ExerciseConfig(3, targetDurationSeconds = 45), upper.exercises[1].config)
+    }
+
+    @Test
+    fun importProgram_reusesLibraryExercisesByNameAndAddsEachMissingOneOnce() = runTest {
+        val exercises = OfflineFirstExerciseRepository(database, time, ids)
+        val benchId = exercises.createExercise("Bench Press", ExerciseType.WEIGHT_REPS)
+        // Measured by time in the library, so its drafted reps and weight don't apply.
+        exercises.createExercise("Dead Hang", ExerciseType.DURATION)
+
+        val id = programs.importProgram(
+            ProgramDraft(
+                name = "PPL",
+                days = listOf(
+                    DayDraft("Push", MONDAY, listOf(draftExercise("bench press "), draftExercise("Dips"))),
+                    DayDraft("Pull", WEDNESDAY, listOf(draftExercise("DIPS"), draftExercise("Dead Hang", reps = 5))),
+                ),
+            ),
+        )
+
+        val library = exercises.observeExercises().first()
+        assertEquals(listOf("Bench Press", "Dead Hang", "Dips"), library.map { it.name })
+        val (push, pull) = programs.observeProgram(id).first()!!.days.map { plans.observePlan(it.id).first()!! }
+        assertEquals(benchId, push.exercises[0].exercise.id)
+        assertEquals(push.exercises[1].exercise.id, pull.exercises[0].exercise.id)
+        assertEquals(ExerciseConfig(4), pull.exercises[1].config)
+    }
+
+    @Test
+    fun importProgram_leavesTheActiveProgramActive() = runTest {
+        val existing = programs.createProgram("Existing", emptyMap())
+
+        val imported = programs.importProgram(
+            ProgramDraft("Imported", listOf(DayDraft("A", null, listOf(draftExercise("Squat"))))),
+        )
+
+        assertTrue(programs.observeProgram(existing).first()!!.isActive)
+        assertFalse(programs.observeProgram(imported).first()!!.isActive)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun importProgram_rejectsTwoDaysOnOneWeekday() = runTest {
+        programs.importProgram(
+            ProgramDraft(
+                "Clash",
+                listOf(
+                    DayDraft("A", MONDAY, listOf(draftExercise("Squat"))),
+                    DayDraft("B", MONDAY, listOf(draftExercise("Bench"))),
+                ),
+            ),
+        )
+    }
+
+    private fun draftExercise(name: String, reps: Int? = null) = ExerciseDraft(
+        name = name,
+        type = ExerciseType.WEIGHT_REPS,
+        muscleGroup = null,
+        config = ExerciseConfig(targetSets = 4, targetReps = reps, targetWeightKg = reps?.let { 60.0 }),
+    )
+
+    private val plankDraft = ExerciseDraft(
+        name = "Plank",
+        type = ExerciseType.DURATION,
+        muscleGroup = MuscleGroup.CORE,
+        config = ExerciseConfig(targetSets = 3, targetDurationSeconds = 45),
+    )
 }

@@ -15,6 +15,9 @@ interface ExerciseDao {
     @Query("SELECT * FROM exercises WHERE id = :id AND deleted_at IS NULL")
     fun observe(id: String): Flow<ExerciseEntity?>
 
+    @Query("SELECT * FROM exercises WHERE deleted_at IS NULL")
+    suspend fun getAll(): List<ExerciseEntity>
+
     @Query("SELECT * FROM exercises WHERE id = :id AND deleted_at IS NULL")
     suspend fun get(id: String): ExerciseEntity?
 

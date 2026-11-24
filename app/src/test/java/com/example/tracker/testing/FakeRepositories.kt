@@ -23,6 +23,7 @@ import com.example.tracker.domain.model.WorkoutNote
 import com.example.tracker.domain.model.WorkoutSet
 import com.example.tracker.domain.model.WorkoutSummary
 import com.example.tracker.domain.photos.PhotoCheckIn
+import com.example.tracker.domain.program.ProgramDraft
 import com.example.tracker.domain.reminder.ReminderTime
 import com.example.tracker.domain.repository.CustomStatRepository
 import com.example.tracker.domain.repository.ExerciseRepository
@@ -120,6 +121,15 @@ class FakeProgramRepository : ProgramRepository {
         writeError?.let { throw it }
         created += name to schedule
         return "program-${created.size}"
+    }
+
+    /** Drafts imported so far. */
+    val imported = mutableListOf<ProgramDraft>()
+
+    override suspend fun importProgram(draft: ProgramDraft): String {
+        writeError?.let { throw it }
+        imported += draft
+        return "imported-${imported.size}"
     }
 
     override suspend fun renameProgram(id: String, name: String) = write("rename $id $name")
