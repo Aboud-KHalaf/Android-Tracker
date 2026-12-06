@@ -45,6 +45,7 @@ import com.example.tracker.ui.home.components.HomeHeader
 import com.example.tracker.ui.home.components.ProgramRow
 import com.example.tracker.ui.home.components.UpNextCard
 import com.example.tracker.ui.home.components.WeekCard
+import com.example.tracker.ui.home.components.WhatsNewDialog
 import com.example.tracker.ui.program.ProgramSetup
 import com.example.tracker.ui.program.components.CreateProgramSheet
 import com.example.tracker.ui.theme.Dimens
@@ -87,6 +88,7 @@ fun HomeRoute(
             onResumeWorkout = onOpenWorkout,
             onCreateProgram = viewModel::onCreateProgram,
             onImportProgram = onImportProgram,
+            onWhatsNewSeen = viewModel::onWhatsNewSeen,
             onOpenProgram = onOpenProgram,
             onOpenHistory = onOpenHistory,
             onOpenExerciseProgress = onOpenExerciseProgress,
@@ -105,6 +107,8 @@ data class HomeActions(
     val onCreateProgram: (ProgramSetup) -> Unit = {},
     /** Opens "Import with AI", where an AI chat writes the program. */
     val onImportProgram: () -> Unit = {},
+    /** The "What's new" dialog was closed; it won't show again. */
+    val onWhatsNewSeen: () -> Unit = {},
     val onOpenProgram: (programId: String) -> Unit = {},
     val onOpenHistory: () -> Unit = {},
     val onOpenExerciseProgress: (exerciseId: String) -> Unit = {},
@@ -144,6 +148,16 @@ fun HomeScreen(
                 )
             }
         }
+    }
+
+    if ((uiState as? HomeUiState.Success)?.showWhatsNew == true) {
+        WhatsNewDialog(
+            onTryIt = {
+                actions.onWhatsNewSeen()
+                actions.onImportProgram()
+            },
+            onDismiss = actions.onWhatsNewSeen,
+        )
     }
 
     if (showCreateProgram) {

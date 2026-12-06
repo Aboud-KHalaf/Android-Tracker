@@ -47,6 +47,11 @@ interface SettingsRepository {
 
     suspend fun setOnboardingDone()
 
+    /** The newest WhatsNew announcement the user has seen; WhatsNew.NONE until the first. */
+    val lastSeenWhatsNew: StateFlow<Int>
+
+    suspend fun setLastSeenWhatsNew(id: Int)
+
     /** Whether the app has already asked for notification permission on its own (asked once). */
     val notificationPermissionRequested: StateFlow<Boolean>
 

@@ -23,6 +23,7 @@ import com.example.tracker.MainActivity
 import com.example.tracker.TrackerApplication
 import com.example.tracker.domain.model.ExerciseConfig
 import com.example.tracker.domain.model.ExerciseType
+import com.example.tracker.domain.onboarding.WhatsNew
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -58,6 +59,8 @@ class WorkoutJourneyTest {
     fun startWithOnePlan(): Unit = runBlocking {
         val container = ApplicationProvider.getApplicationContext<TrackerApplication>().container
         container.settingsRepository.deleteAllData()
+        // The journey starts on Home, so no announcement may cover it.
+        container.settingsRepository.setLastSeenWhatsNew(WhatsNew.LATEST)
         val programId = container.programRepository.createProgram("Journey", emptyMap())
         val planId = container.programRepository.addDay(programId, dayOfWeek = null, name = "Push Day")
         val benchId = container.exerciseRepository.createExercise("Bench Press", ExerciseType.WEIGHT_REPS)
