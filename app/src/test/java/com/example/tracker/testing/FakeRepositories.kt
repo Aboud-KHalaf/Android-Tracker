@@ -248,6 +248,15 @@ class FakeWorkoutRepository(private val now: () -> Instant = { Instant.parse("20
         return "workout-${startedPlanIds.size}"
     }
 
+    /** Names of the workouts started empty, in order. */
+    val startedEmptyNames = mutableListOf<String>()
+
+    override suspend fun startEmptyWorkout(name: String): String {
+        startWorkoutError?.let { throw it }
+        startedEmptyNames += name
+        return "empty-workout-${startedEmptyNames.size}"
+    }
+
     override suspend fun finishWorkout(workoutId: String) = writeWorkout { it.copy(finishedAt = now()) }
 
     override suspend fun setCurrentExercise(workoutId: String, exerciseIndex: Int) =

@@ -74,12 +74,16 @@ class HomeViewModel(
         loadAttempt.update { it + 1 }
     }
 
-    fun onStartWorkout(planId: String) {
+    fun onStartWorkout(planId: String) = startWorkout { workoutRepository.startWorkout(planId) }
+
+    /** Starts a workout called [name] without a training day; exercises are added as it goes. */
+    fun onStartEmptyWorkout(name: String) = startWorkout { workoutRepository.startEmptyWorkout(name) }
+
+    private fun startWorkout(start: suspend () -> String) {
         if (isStartingWorkout.value) return
         isStartingWorkout.value = true
         viewModelScope.launchCatching(onError = { _events.send(HomeEvent.ShowMessage(R.string.home_error_start_workout)) }) {
-            val workoutId = workoutRepository.startWorkout(planId)
-            _events.send(HomeEvent.OpenWorkout(workoutId))
+            _events.send(HomeEvent.OpenWorkout(start()))
         }.invokeOnCompletion { isStartingWorkout.value = false }
     }
 

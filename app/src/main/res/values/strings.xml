@@ -62,6 +62,10 @@
     <string name="onboarding_error_stats">Couldn\'t save. Try again.</string>
     <string name="home_error_load">Couldn\'t load your workouts.</string>
     <string name="home_error_start_workout">Couldn\'t start the workout. Try again.</string>
+    <string name="home_start_empty_workout">Start an empty workout</string>
+    <string name="home_empty_workout_name">Quick workout</string>
+    <string name="workout_empty_title">No exercises yet</string>
+    <string name="workout_empty_body">Add the exercises as you go. The clock is already running.</string>
     <string name="home_up_next">Up next</string>
     <string name="widget_description">Your next workout, ready to start</string>
     <string name="widget_start">Start</string>

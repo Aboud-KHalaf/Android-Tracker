@@ -213,6 +213,29 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun onStartEmptyWorkout_opensItWithoutATrainingDay() = runTest {
+        val viewModel = createViewModel()
+        collectState(viewModel)
+
+        viewModel.onStartEmptyWorkout("Quick workout")
+
+        assertEquals(listOf("Quick workout"), workouts.startedEmptyNames)
+        assertEquals(emptyList<String>(), workouts.startedPlanIds)
+        assertEquals(HomeEvent.OpenWorkout("empty-workout-1"), viewModel.events.first())
+    }
+
+    @Test
+    fun onStartEmptyWorkout_failure_showsMessage() = runTest {
+        workouts.startWorkoutError = IllegalStateException("already running")
+        val viewModel = createViewModel()
+        collectState(viewModel)
+
+        viewModel.onStartEmptyWorkout("Quick workout")
+
+        assertEquals(HomeEvent.ShowMessage(R.string.home_error_start_workout), viewModel.events.first())
+    }
+
+    @Test
     fun onCreateProgram_namesDaysAfterTheSplitAndOpensTheProgram() = runTest {
         val viewModel = createViewModel()
 
