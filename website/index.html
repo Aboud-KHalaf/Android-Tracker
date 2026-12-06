@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=accessibility_new,add,android,arrow_forward,bolt,calendar_month,check,check_circle,cloud_off,code,contrast,dark_mode,devices,directions_walk,download,emoji_events,favorite,fitness_center,history,home,info,insights,light_mode,link,local_fire_department,lock,monitor_weight,no_accounts,notifications,palette,photo_camera,picture_as_pdf,play_arrow,qr_code_2,query_stats,remove,restaurant,search,settings_backup_restore,summarize,table_chart,timer,today,translate,travel_explore,trending_down,wallpaper,widgets&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=accessibility_new,add,android,arrow_forward,auto_awesome,bolt,calendar_month,check,check_circle,cloud_off,code,content_copy,contrast,dark_mode,devices,directions_walk,download,emoji_events,favorite,fitness_center,history,home,info,insights,light_mode,link,local_fire_department,lock,monitor_weight,no_accounts,notifications,palette,photo_camera,picture_as_pdf,play_arrow,qr_code_2,query_stats,remove,restaurant,search,settings_backup_restore,summarize,table_chart,timer,today,translate,travel_explore,trending_down,wallpaper,widgets&display=block">
 <style>
 /* ---------- Design tokens: mirrors app/src/main/java/.../ui/theme ---------- */
 :root, .scheme-light {
@@ -418,6 +418,31 @@ section { position:relative; }
 .x-sheet span.hd { background:var(--primary-container); color:var(--on-primary-container); font-weight:600; }
 .x-sheet span.n { text-align:end; }
 @media (max-width:420px){ .export-demo { grid-template-columns:1fr; } .x-menu { justify-self:stretch; } }
+/* AI import: copy the prompt, chat with an AI, paste the JSON back, preview the program */
+.ai-card { display:grid; grid-template-columns:1fr 1fr; gap:32px; align-items:center; }
+.ai-card .demo { margin-top:0; }
+.ai-steps { list-style:none; margin:16px 0 0; padding:0; display:grid; gap:10px; counter-reset:ai; }
+.ai-steps li { display:flex; gap:12px; align-items:flex-start; counter-increment:ai; }
+.ai-steps li::before { content:counter(ai); flex:none; width:26px; height:26px; border-radius:var(--r-full); display:grid; place-items:center;
+  background:var(--primary-container); color:var(--on-primary-container); font-size:13px; font-weight:700; }
+.ai-demo { display:grid; gap:10px; }
+.ai-demo > * { opacity:0; transform:translateY(10px); transition:opacity 500ms var(--ease-decel), transform 500ms var(--ease-decel); transition-delay:var(--s, 0ms); }
+.ai-card.in .ai-demo > * { opacity:1; transform:none; }
+.ai-copy { justify-self:start; display:inline-flex; align-items:center; gap:8px; height:36px; padding:0 16px; border-radius:var(--r-full);
+  background:var(--secondary-container); color:var(--on-secondary-container); font-size:13px; font-weight:600; }
+.ai-copy .icon { font-size:18px; }
+.ai-bubble { max-width:85%; padding:9px 13px; border-radius:16px; font-size:13px; line-height:1.4; }
+.ai-bubble.bot { justify-self:start; background:var(--sc-high); border-bottom-left-radius:4px; }
+.ai-bubble.me { justify-self:end; background:var(--primary); color:var(--on-primary); border-bottom-right-radius:4px; }
+.ai-opts { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.ai-opts span { padding:3px 9px; border-radius:var(--r-full); font-size:11px; font-weight:600; box-shadow:inset 0 0 0 1px var(--outline-variant); }
+.ai-opts span.on { background:var(--secondary-container); color:var(--on-secondary-container); box-shadow:none; }
+.ai-json { margin:0; padding:10px 12px; border-radius:var(--r-md); background:var(--sc-highest); font:11px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space:pre; overflow:hidden; direction:ltr; text-align:left; }
+.ai-json .k { color:var(--primary); } .ai-json .v { color:var(--tertiary); }
+.ai-preview { display:flex; align-items:center; gap:12px; padding:12px; border-radius:var(--r-md); background:var(--primary-container); color:var(--on-primary-container); }
+.ai-preview .icon { font-size:22px; } .ai-preview b { display:block; font-size:14px; } .ai-preview small { font-size:12px; opacity:.85; }
+@media (max-width:860px){ .ai-card { grid-template-columns:1fr; gap:0; } .ai-card .demo { margin-top:24px; } }
 .catalog-note { display:flex; gap:8px; align-items:flex-start; margin-top:16px; color:var(--on-surface-variant); }
 .catalog-note .icon { font-size:18px; }
 .search-field { display:flex; align-items:center; gap:10px; height:44px; padding:0 14px; border-radius:var(--r-full); background:var(--sc-high); box-shadow:inset 0 0 0 1px var(--outline-variant); margin-bottom:8px; font-size:14px; }
@@ -675,7 +700,7 @@ footer .links { display:flex; gap:20px; flex-wrap:wrap; }
         <span class="word"><span style="--i:2">Track.</span></span><br>
         <span class="word"><span style="--i:3" class="grad-text">All on your phone.</span></span>
       </h1>
-      <p class="body-l fade-up" style="--delay:500ms">Tracker brings your <strong>weekly training program</strong>, every <strong>set you log</strong>, any <strong>stat you measure</strong> (weight, calories, steps, sleep...) and <strong>progress photos</strong> into one beautiful Android app. It works fully offline: you don't need an account, and the app doesn't even ask for internet access.</p>
+      <p class="body-l fade-up" style="--delay:500ms">Tracker brings your <strong>weekly training program</strong> (write it yourself or let an AI chat design it), every <strong>set you log</strong>, any <strong>stat you measure</strong> (weight, calories, steps, sleep...) and <strong>progress photos</strong> into one beautiful Android app. It works fully offline: you don't need an account, and the app doesn't even ask for internet access.</p>
       <div class="cta-row fade-up" style="--delay:650ms">
         <a class="btn lg" data-apk href="https://github.com/Aboud-KHalaf/Android-Tracker/releases/latest/download/app-release.apk">
           <span class="icon">download</span>Download APK
@@ -770,6 +795,7 @@ footer .links { display:flex; gap:20px; flex-wrap:wrap; }
 <div class="strip" aria-hidden="true">
   <div class="marquee" id="marquee">
     <span><span class="icon">calendar_month</span>Weekly programs</span>
+    <span><span class="icon">auto_awesome</span>AI-built programs</span>
     <span><span class="icon">search</span>Search &amp; muscle filters</span>
     <span><span class="icon">fitness_center</span>Warm-ups, drop sets &amp; RPE</span>
     <span><span class="icon">link</span>Supersets</span>
@@ -793,7 +819,7 @@ footer .links { display:flex; gap:20px; flex-wrap:wrap; }
     <div class="section-head reveal">
       <p class="overline">Features</p>
       <h2 class="display-s">Everything you need to make progress</h2>
-      <p class="body-l">Plan your week, log a set in seconds, see your strength go up, track any number that matters to you and see your body change in progress photos. Then export any of it as a PDF or Excel file, or back it all up to move to a new phone.</p>
+      <p class="body-l">Plan your week or let AI design it, log a set in seconds, see your strength go up, track any number that matters to you and see your body change in progress photos. Then export any of it as a PDF or Excel file, or back it all up to move to a new phone.</p>
     </div>
 
     <div class="bento">
@@ -813,6 +839,38 @@ footer .links { display:flex; gap:20px; flex-wrap:wrap; }
             <div class="m-list-item cat-row" data-cat="1"><div class="thumb"><span class="icon">fitness_center</span></div><div><div class="t">Incline Dumbbell Press</div><div class="s">Weight &amp; reps · Chest</div></div><span class="icon in-plan">chevron_right</span></div>
             <div class="m-list-item cat-row" data-cat="2"><div class="thumb"><span class="icon">fitness_center</span></div><div><div class="t">Overhead Press</div><div class="s">Weight &amp; reps · Shoulders</div></div><span class="icon in-plan">chevron_right</span></div>
           </div>
+        </div>
+      </article>
+
+      <!-- AI program import -->
+      <article class="card span-6 ai-card reveal" id="ai">
+        <div>
+          <div class="feat-ic pb"><span class="icon">auto_awesome</span></div>
+          <h3 class="title-l">Let AI design your program</h3>
+          <p class="body-m">Get a program built around you by any AI chat, such as <strong>Gemini</strong> or <strong>ChatGPT</strong>. Tracker gives you a ready-made prompt: the chat asks about your goal, experience, schedule, equipment and injuries, lets you <strong>choose the training system</strong> (Full Body, Upper/Lower, Push/Pull/Legs, PHUL, 5/3/1 and more), then writes your program for the app.</p>
+          <ol class="ai-steps body-m">
+            <li><span>Tap <strong>New program → Create with AI</strong> and copy the prompt in one tap.</span></li>
+            <li><span>Paste it into your AI chat, answer its questions and pick a system.</span></li>
+            <li><span>Paste the JSON it writes back into the app. Tracker checks it, shows a preview and creates the program, days, exercises and targets included.</span></li>
+          </ol>
+          <p class="body-m catalog-note"><span class="icon">lock</span>Tracker never talks to the AI itself: you copy and paste, so the app still has no internet access. Exercises already in your library are reused.</p>
+        </div>
+        <div class="demo surface ai-demo" aria-hidden="true">
+          <div class="ai-copy" style="--s:100ms"><span class="icon">content_copy</span>Copy prompt</div>
+          <div class="ai-bubble bot" style="--s:500ms">What's your main goal, and how many days a week can you train?</div>
+          <div class="ai-bubble me" style="--s:900ms">Muscle gain, 4 days, full gym.</div>
+          <div class="ai-bubble bot" style="--s:1300ms">Great. Which training system would you like?
+            <div class="ai-opts"><span>Full Body</span><span class="on">Upper/Lower</span><span>PPL</span><span>PHUL</span></div>
+          </div>
+          <pre class="ai-json" style="--s:1800ms">{ <span class="k">"name"</span>: <span class="v">"Upper / Lower"</span>,
+  <span class="k">"days"</span>: [{
+    <span class="k">"name"</span>: <span class="v">"Upper A"</span>,
+    <span class="k">"weekday"</span>: <span class="v">"MONDAY"</span>,
+    <span class="k">"exercises"</span>: [{
+      <span class="k">"name"</span>: <span class="v">"Bench Press"</span>,
+      <span class="k">"sets"</span>: 4, <span class="k">"reps"</span>: 6 }, …]
+  }, …] }</pre>
+          <div class="ai-preview" style="--s:2300ms"><span class="icon">check_circle</span><div><b>Ready to import · Upper / Lower</b><small>4 days · 22 exercises</small></div></div>
         </div>
       </article>
 
