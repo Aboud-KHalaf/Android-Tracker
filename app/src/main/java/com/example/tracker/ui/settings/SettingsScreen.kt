@@ -24,6 +24,7 @@ import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.FitnessCenter
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Palette
@@ -148,6 +149,11 @@ fun SettingsRoute(
             if (enabled) ensureNotifications()
         },
         onSetReminderTime = viewModel::onSetReminderTime,
+        onSetWorkoutReminder = { enabled ->
+            viewModel.onSetWorkoutReminder(enabled)
+            if (enabled) ensureNotifications()
+        },
+        onSetWorkoutReminderTime = viewModel::onSetWorkoutReminderTime,
         onSetRestBetweenSets = viewModel::onSetRestBetweenSets,
         onSetRestBetweenExercises = viewModel::onSetRestBetweenExercises,
         exactAlarmsAllowed = exactAlarmsAllowed,
@@ -185,6 +191,8 @@ fun SettingsScreen(
     exactAlarmsAllowed: Boolean = true,
     onAllowExactAlarms: () -> Unit = {},
     onSetDynamicColor: (Boolean) -> Unit = {},
+    onSetWorkoutReminder: (Boolean) -> Unit = {},
+    onSetWorkoutReminderTime: (LocalTime) -> Unit = {},
     // Wallpaper colors exist from Android 12; a parameter so previews and tests can show both.
     supportsDynamicColor: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
     healthActions: HealthConnectActions = HealthConnectActions(),
@@ -204,7 +212,7 @@ fun SettingsScreen(
         onBackUp(it)
     }
     val pickRestoreSource = rememberDocumentLauncher(ActivityResultContracts.OpenDocument()) { restoreSource = it }
-    var showReminderTimeDialog by rememberSaveable { mutableStateOf(false) }
+    var reminderTimeDialog by rememberSaveable { mutableStateOf<ReminderKind?>(null) }
     var restDialog by rememberSaveable { mutableStateOf<RestKind?>(null) }
     val is24Hour = DateFormat.is24HourFormat(LocalContext.current)
     val spacing = MaterialTheme.spacing
@@ -254,19 +262,15 @@ fun SettingsScreen(
                     title = stringResource(R.string.settings_notifications),
                     modifier = Modifier.padding(start = spacing.lg, end = spacing.lg, top = spacing.lg),
                 )
-                ReminderItem(enabled = uiState.reminderEnabled, onToggle = onSetReminder)
-                ReminderTimeItem(
-                    time = uiState.reminderTime,
+                ReminderSection(
+                    uiState = uiState,
                     is24Hour = is24Hour,
-                    enabled = uiState.reminderEnabled,
-                    onClick = { showReminderTimeDialog = true },
+                    exactAlarmsAllowed = exactAlarmsAllowed,
+                    onSetReminder = onSetReminder,
+                    onSetWorkoutReminder = onSetWorkoutReminder,
+                    onPickTime = { reminderTimeDialog = it },
+                    onAllowExactAlarms = onAllowExactAlarms,
                 )
-                if (uiState.reminderEnabled && !exactAlarmsAllowed) {
-                    ExactAlarmsItem(
-                        title = stringResource(R.string.settings_exact_alarms),
-                        onClick = onAllowExactAlarms,
-                    )
-                }
 
                 SectionHeader(
                     title = stringResource(R.string.settings_workout),
@@ -343,15 +347,16 @@ fun SettingsScreen(
         }
     }
 
-    if (showReminderTimeDialog) {
+    reminderTimeDialog?.let { kind ->
+        val isStats = kind == ReminderKind.STATS
         ReminderTimeDialog(
-            initialTime = uiState.reminderTime,
+            initialTime = if (isStats) uiState.reminderTime else uiState.workoutReminderTime,
             is24Hour = is24Hour,
             onConfirm = { time ->
-                showReminderTimeDialog = false
-                onSetReminderTime(time)
+                reminderTimeDialog = null
+                if (isStats) onSetReminderTime(time) else onSetWorkoutReminderTime(time)
             },
-            onDismiss = { showReminderTimeDialog = false },
+            onDismiss = { reminderTimeDialog = null },
         )
     }
 
@@ -406,12 +411,66 @@ private fun DynamicColorItem(enabled: Boolean, onToggle: (Boolean) -> Unit) {
     )
 }
 
+/** Which reminder's time is being picked. */
+private enum class ReminderKind { STATS, WORKOUT }
+
+/** The stats and training-day reminders, each with its time, and exact alarm access when needed. */
 @Composable
-private fun ReminderItem(enabled: Boolean, onToggle: (Boolean) -> Unit) {
+private fun ReminderSection(
+    uiState: SettingsUiState,
+    is24Hour: Boolean,
+    exactAlarmsAllowed: Boolean,
+    onSetReminder: (Boolean) -> Unit,
+    onSetWorkoutReminder: (Boolean) -> Unit,
+    onPickTime: (ReminderKind) -> Unit,
+    onAllowExactAlarms: () -> Unit,
+) {
+    ReminderItem(
+        title = stringResource(R.string.settings_reminder),
+        description = stringResource(R.string.settings_reminder_description),
+        icon = Icons.Outlined.NotificationsActive,
+        enabled = uiState.reminderEnabled,
+        onToggle = onSetReminder,
+    )
+    ReminderTimeItem(
+        time = uiState.reminderTime,
+        is24Hour = is24Hour,
+        enabled = uiState.reminderEnabled,
+        onClick = { onPickTime(ReminderKind.STATS) },
+    )
+    ReminderItem(
+        title = stringResource(R.string.settings_workout_reminder),
+        description = stringResource(R.string.settings_workout_reminder_description),
+        icon = Icons.Outlined.FitnessCenter,
+        enabled = uiState.workoutReminderEnabled,
+        onToggle = onSetWorkoutReminder,
+    )
+    ReminderTimeItem(
+        time = uiState.workoutReminderTime,
+        is24Hour = is24Hour,
+        enabled = uiState.workoutReminderEnabled,
+        onClick = { onPickTime(ReminderKind.WORKOUT) },
+    )
+    if ((uiState.reminderEnabled || uiState.workoutReminderEnabled) && !exactAlarmsAllowed) {
+        ExactAlarmsItem(
+            title = stringResource(R.string.settings_exact_alarms),
+            onClick = onAllowExactAlarms,
+        )
+    }
+}
+
+@Composable
+private fun ReminderItem(
+    title: String,
+    description: String,
+    icon: ImageVector,
+    enabled: Boolean,
+    onToggle: (Boolean) -> Unit,
+) {
     ListItem(
-        headlineContent = { Text(stringResource(R.string.settings_reminder)) },
-        supportingContent = { Text(stringResource(R.string.settings_reminder_description)) },
-        leadingContent = { Icon(Icons.Outlined.NotificationsActive, contentDescription = null) },
+        headlineContent = { Text(title) },
+        supportingContent = { Text(description) },
+        leadingContent = { Icon(icon, contentDescription = null) },
         trailingContent = { Switch(checked = enabled, onCheckedChange = null) },
         modifier = Modifier.toggleable(value = enabled, role = Role.Switch, onValueChange = onToggle),
     )

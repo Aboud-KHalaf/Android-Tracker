@@ -26,6 +26,7 @@ import com.example.tracker.domain.health.HealthSync
 import com.example.tracker.domain.model.CustomStat
 import com.example.tracker.domain.repository.CustomStatRepository
 import com.example.tracker.domain.reminder.DailyReminder
+import com.example.tracker.domain.reminder.WorkoutReminder
 import com.example.tracker.domain.repository.ExerciseRepository
 import com.example.tracker.domain.repository.PlanRepository
 import com.example.tracker.domain.repository.ProgramRepository
@@ -37,6 +38,8 @@ import com.example.tracker.domain.workout.RestAlarm
 import com.example.tracker.reminder.AlarmReminderScheduler
 import com.example.tracker.ui.stats.StatTemplate
 import com.example.tracker.reminder.NotificationReminderNotifier
+import com.example.tracker.reminder.NotificationWorkoutReminderNotifier
+import com.example.tracker.reminder.WorkoutReminderReceiver
 import com.example.tracker.workout.AndroidActiveWorkoutNotifier
 import com.example.tracker.workout.AndroidRestAlarm
 import java.io.File
@@ -127,6 +130,21 @@ class AppContainer(context: Context) {
             stats = customStatRepository,
             scheduler = AlarmReminderScheduler(context.applicationContext),
             notifier = NotificationReminderNotifier(context.applicationContext),
+            time = time,
+        )
+    }
+
+    val workoutReminder: WorkoutReminder by lazy {
+        WorkoutReminder(
+            settings = settingsRepository,
+            programs = programRepository,
+            workouts = workoutRepository,
+            scheduler = AlarmReminderScheduler(
+                context.applicationContext,
+                receiver = WorkoutReminderReceiver::class.java,
+                requestCode = AlarmReminderScheduler.WORKOUT_REMINDER_REQUEST_CODE,
+            ),
+            notifier = NotificationWorkoutReminderNotifier(context.applicationContext),
             time = time,
         )
     }

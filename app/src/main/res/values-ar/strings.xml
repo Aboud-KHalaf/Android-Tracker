@@ -336,6 +336,12 @@
     <string name="settings_reminder_description">فقط عندما لا تكون إحدى الإحصاءات مسجّلة اليوم</string>
     <string name="settings_reminder_time">وقت التذكير</string>
     <string name="settings_reminder_time_title">ذكّرني في</string>
+    <string name="settings_workout_reminder">تذكير يوم التمرين</string>
+    <string name="settings_workout_reminder_description">في الأيام التي فيها تمرين في برنامجك لم تُنجزه بعد</string>
+    <string name="workout_reminder_channel_name">تذكيرات أيام التمرين</string>
+    <string name="workout_reminder_channel_description">تذكير في الأيام التي فيها تمرين في برنامجك</string>
+    <string name="workout_reminder_title">اليوم: %1$s</string>
+    <string name="workout_reminder_text">تمرينك مُجدول اليوم.</string>
     <string name="settings_notifications_blocked">الإشعارات متوقفة لهذا التطبيق</string>
     <string name="settings_open_system_settings">الإعدادات</string>
     <string name="settings_error_reminder">تعذّر تغيير التذكير. حاول مرة أخرى.</string>

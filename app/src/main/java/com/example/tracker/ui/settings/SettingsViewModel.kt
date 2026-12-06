@@ -93,10 +93,10 @@ class SettingsViewModel(
         combine(
             combine(settingsRepository.themeMode, settingsRepository.dynamicColor, ::Pair),
             combine(dataOperation, healthUi, ::Pair),
-            settingsRepository.reminderEnabled,
-            settingsRepository.reminderTime,
+            combine(settingsRepository.reminderEnabled, settingsRepository.reminderTime, ::Pair),
+            combine(settingsRepository.workoutReminderEnabled, settingsRepository.workoutReminderTime, ::Pair),
             settingsRepository.restTimes,
-        ) { (themeMode, dynamicColor), (operation, health), reminder, reminderTime, restTimes ->
+        ) { (themeMode, dynamicColor), (operation, health), (reminder, reminderTime), (workoutReminder, workoutReminderTime), restTimes ->
             SettingsUiState(
                 themeMode = themeMode,
                 dynamicColor = dynamicColor,
@@ -106,6 +106,8 @@ class SettingsViewModel(
                 isRestoring = operation == DataOperation.RESTORE,
                 reminderEnabled = reminder,
                 reminderTime = reminderTime,
+                workoutReminderEnabled = workoutReminder,
+                workoutReminderTime = workoutReminderTime,
                 restTimes = restTimes,
                 health = health,
             )
@@ -117,6 +119,8 @@ class SettingsViewModel(
                 dynamicColor = settingsRepository.dynamicColor.value,
                 reminderEnabled = settingsRepository.reminderEnabled.value,
                 reminderTime = settingsRepository.reminderTime.value,
+                workoutReminderEnabled = settingsRepository.workoutReminderEnabled.value,
+                workoutReminderTime = settingsRepository.workoutReminderTime.value,
                 restTimes = settingsRepository.restTimes.value,
                 health = HealthUi(
                     availability = healthAvailability.value,
@@ -147,6 +151,18 @@ class SettingsViewModel(
     fun onSetReminderTime(time: LocalTime) {
         viewModelScope.launchCatching(onError = { showMessage(R.string.settings_error_reminder) }) {
             settingsRepository.setReminderTime(time)
+        }
+    }
+
+    fun onSetWorkoutReminder(enabled: Boolean) {
+        viewModelScope.launchCatching(onError = { showMessage(R.string.settings_error_reminder) }) {
+            settingsRepository.setWorkoutReminderEnabled(enabled)
+        }
+    }
+
+    fun onSetWorkoutReminderTime(time: LocalTime) {
+        viewModelScope.launchCatching(onError = { showMessage(R.string.settings_error_reminder) }) {
+            settingsRepository.setWorkoutReminderTime(time)
         }
     }
 

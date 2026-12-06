@@ -2,6 +2,7 @@ package com.example.tracker.reminder
 
 import android.app.AlarmManager
 import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -14,7 +15,13 @@ import java.time.Instant
  * and wake it up. When exact alarms are allowed the reminder arrives on time; otherwise the
  * system may deliver it up to about an hour late.
  */
-class AlarmReminderScheduler(private val context: Context) : ReminderScheduler {
+class AlarmReminderScheduler(
+    private val context: Context,
+    /** Receives the alarm; each kind of reminder has its own. */
+    private val receiver: Class<out BroadcastReceiver> = DailyReminderReceiver::class.java,
+    /** Tells this reminder's alarm apart from the others'. */
+    private val requestCode: Int = DAILY_REMINDER_REQUEST_CODE,
+) : ReminderScheduler {
 
     private val alarmManager: AlarmManager? get() = context.getSystemService()
 
@@ -38,13 +45,14 @@ class AlarmReminderScheduler(private val context: Context) : ReminderScheduler {
 
     private fun pendingIntent(): PendingIntent = PendingIntent.getBroadcast(
         context,
-        REQUEST_CODE,
-        Intent(context, DailyReminderReceiver::class.java),
+        requestCode,
+        Intent(context, receiver),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
-    private companion object {
-        const val REQUEST_CODE = 1
+    companion object {
+        const val DAILY_REMINDER_REQUEST_CODE = 1
+        const val WORKOUT_REMINDER_REQUEST_CODE = 2
     }
 }
 

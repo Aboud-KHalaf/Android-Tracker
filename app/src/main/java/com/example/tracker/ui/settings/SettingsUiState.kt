@@ -3,6 +3,7 @@ package com.example.tracker.ui.settings
 import com.example.tracker.domain.health.HealthAvailability
 import com.example.tracker.domain.model.ThemeMode
 import com.example.tracker.domain.reminder.ReminderTime
+import com.example.tracker.domain.reminder.WorkoutReminder
 import com.example.tracker.domain.workout.RestTimes
 import java.time.Instant
 import java.time.LocalTime
@@ -17,6 +18,8 @@ data class SettingsUiState(
     val isRestoring: Boolean = false,
     val reminderEnabled: Boolean = true,
     val reminderTime: LocalTime = ReminderTime.DEFAULT,
+    val workoutReminderEnabled: Boolean = false,
+    val workoutReminderTime: LocalTime = WorkoutReminder.DEFAULT_TIME,
     val restTimes: RestTimes = RestTimes(),
     val health: HealthUi = HealthUi(),
 ) {

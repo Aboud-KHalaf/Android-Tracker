@@ -23,15 +23,32 @@ class DailyReminderReceiver : BroadcastReceiver() {
     }
 }
 
+/** The training-day reminder alarm went off. */
+class WorkoutReminderReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val container = (context.applicationContext as TrackerApplication).container
+        val pending = goAsync()
+        container.applicationScope.launch {
+            try {
+                container.workoutReminder.onAlarm()
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+}
+
 /**
  * Alarms are lost on reboot and fire at the wrong moment after a time or time zone change, so
- * the next reminder is scheduled again on those events and after an app update. It is also
- * rescheduled when exact alarm access is granted, so the pending alarm becomes exact.
+ * the next reminders are scheduled again on those events and after an app update. They are also
+ * rescheduled when exact alarm access is granted, so the pending alarms become exact.
  */
 class ReminderRescheduleReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action in RESCHEDULE_ACTIONS) {
-            (context.applicationContext as TrackerApplication).container.dailyReminder.sync()
+            val container = (context.applicationContext as TrackerApplication).container
+            container.dailyReminder.sync()
+            container.workoutReminder.sync()
         }
     }
 
