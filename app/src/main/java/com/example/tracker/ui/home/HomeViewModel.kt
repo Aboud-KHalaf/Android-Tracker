@@ -8,8 +8,10 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.tracker.R
 import com.example.tracker.TrackerApplication
 import com.example.tracker.core.TimeProvider
+import com.example.tracker.domain.onboarding.WhatsNew
 import com.example.tracker.domain.repository.ExerciseRepository
 import com.example.tracker.domain.repository.ProgramRepository
+import com.example.tracker.domain.repository.SettingsRepository
 import com.example.tracker.domain.repository.WorkoutRepository
 import com.example.tracker.ui.common.launchCatching
 import com.example.tracker.ui.program.ProgramSetup
@@ -40,6 +42,7 @@ class HomeViewModel(
     private val workoutRepository: WorkoutRepository,
     private val exerciseRepository: ExerciseRepository,
     private val time: TimeProvider,
+    private val settings: SettingsRepository,
     private val locale: () -> Locale = Locale::getDefault,
 ) : ViewModel() {
 
@@ -47,13 +50,20 @@ class HomeViewModel(
     private val loadAttempt = MutableStateFlow(0)
     private val isStartingWorkout = MutableStateFlow(false)
 
+    /** Hides the announcement at once, even before (or if) saving that it was seen finishes. */
+    private val whatsNewDismissed = MutableStateFlow(false)
+    private val showWhatsNew = combine(settings.lastSeenWhatsNew, settings.onboardingDone, whatsNewDismissed) {
+            lastSeen, onboardingDone, dismissed ->
+        !dismissed && WhatsNew.shouldShow(lastSeen, onboardingDone)
+    }
+
     private val _events = Channel<HomeEvent>(Channel.BUFFERED)
     val events: Flow<HomeEvent> = _events.receiveAsFlow()
 
     val uiState: StateFlow<HomeUiState> = loadAttempt
         .flatMapLatest {
-            combine(observeContent(), isStartingWorkout) { content, starting ->
-                content.copy(isStartingWorkout = starting) as HomeUiState
+            combine(observeContent(), isStartingWorkout, showWhatsNew) { content, starting, whatsNew ->
+                content.copy(isStartingWorkout = starting, showWhatsNew = whatsNew) as HomeUiState
             }
                 .onStart { emit(HomeUiState.Loading) }
                 .catch { emit(HomeUiState.Error) }
@@ -71,6 +81,13 @@ class HomeViewModel(
             val workoutId = workoutRepository.startWorkout(planId)
             _events.send(HomeEvent.OpenWorkout(workoutId))
         }.invokeOnCompletion { isStartingWorkout.value = false }
+    }
+
+    /** The "What's new" dialog was closed, either way; it isn't shown again. */
+    fun onWhatsNewSeen() {
+        whatsNewDismissed.value = true
+        // If saving fails, the announcement simply comes back next time.
+        viewModelScope.launchCatching(onError = {}) { settings.setLastSeenWhatsNew(WhatsNew.LATEST) }
     }
 
     /** Creates a program with one empty day per chosen weekday, named after the split's days. */
@@ -114,6 +131,7 @@ class HomeViewModel(
                     workoutRepository = container.workoutRepository,
                     exerciseRepository = container.exerciseRepository,
                     time = container.time,
+                    settings = container.settingsRepository,
                 )
             }
         }

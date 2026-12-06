@@ -10,8 +10,10 @@ import com.example.tracker.domain.model.WeekSummary
 import com.example.tracker.domain.model.Workout
 import com.example.tracker.domain.model.WorkoutPlan
 import com.example.tracker.domain.model.WorkoutSummary
+import com.example.tracker.domain.onboarding.WhatsNew
 import com.example.tracker.testing.FakeExerciseRepository
 import com.example.tracker.testing.FakeProgramRepository
+import com.example.tracker.testing.FakeSettingsRepository
 import com.example.tracker.testing.FakeWorkoutRepository
 import com.example.tracker.testing.MainDispatcherRule
 import com.example.tracker.ui.common.SetValueUi
@@ -29,6 +31,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -43,11 +46,12 @@ class HomeViewModelTest {
     private val programs = FakeProgramRepository()
     private val workouts = FakeWorkoutRepository()
     private val exercises = FakeExerciseRepository()
+    private val settings = FakeSettingsRepository()
 
     // Saturday, October 3, 2026.
     private val time = FakeTimeProvider(Instant.parse("2026-10-03T09:00:00Z"))
 
-    private fun createViewModel() = HomeViewModel(programs, workouts, exercises, time, locale = { Locale.US })
+    private fun createViewModel() = HomeViewModel(programs, workouts, exercises, time, settings, locale = { Locale.US })
 
     /** Keeps [HomeViewModel.uiState] subscribed for the test and returns its current value. */
     private fun TestScope.collectState(viewModel: HomeViewModel): () -> HomeUiState {
@@ -246,6 +250,41 @@ class HomeViewModelTest {
         createViewModel().onCreateProgram(ProgramSetup("   ", emptyList(), emptySet()))
 
         assertTrue(programs.created.isEmpty())
+    }
+
+    @Test
+    fun whatsNew_isShownOnceOnboardingIsDoneUntilSeen() = runTest {
+        val viewModel = createViewModel()
+        val state = collectState(viewModel)
+        assertFalse(state().success().showWhatsNew)
+
+        settings.onboardingDone.value = true
+        assertTrue(state().success().showWhatsNew)
+
+        viewModel.onWhatsNewSeen()
+
+        assertFalse(state().success().showWhatsNew)
+        assertEquals(WhatsNew.LATEST, settings.lastSeenWhatsNew.value)
+    }
+
+    @Test
+    fun whatsNew_alreadySeen_isNotShown() = runTest {
+        settings.onboardingDone.value = true
+        settings.lastSeenWhatsNew.value = WhatsNew.LATEST
+
+        assertFalse(collectState(createViewModel())().success().showWhatsNew)
+    }
+
+    @Test
+    fun whatsNew_savingFails_stillClosesTheDialog() = runTest {
+        settings.onboardingDone.value = true
+        settings.writeError = IllegalStateException("disk full")
+        val viewModel = createViewModel()
+        val state = collectState(viewModel)
+
+        viewModel.onWhatsNewSeen()
+
+        assertFalse(state().success().showWhatsNew)
     }
 
     @Test

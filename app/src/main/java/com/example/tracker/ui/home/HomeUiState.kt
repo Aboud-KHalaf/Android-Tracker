@@ -20,6 +20,8 @@ sealed interface HomeUiState {
         val recentWorkouts: List<WorkoutSummaryUi>,
         /** True while a workout is being started, to disable the start button. */
         val isStartingWorkout: Boolean = false,
+        /** Whether to announce the latest new feature in a dialog; see WhatsNew. */
+        val showWhatsNew: Boolean = false,
     ) : HomeUiState
 }
 

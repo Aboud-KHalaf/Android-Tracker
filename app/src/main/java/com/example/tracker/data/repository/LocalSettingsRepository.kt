@@ -5,6 +5,7 @@ import androidx.core.content.edit
 import com.example.tracker.data.local.ProgressPhotoStore
 import com.example.tracker.data.local.TrackerDatabase
 import com.example.tracker.domain.model.ThemeMode
+import com.example.tracker.domain.onboarding.WhatsNew
 import com.example.tracker.domain.reminder.ReminderTime
 import com.example.tracker.domain.repository.SettingsRepository
 import com.example.tracker.domain.workout.RestTimes
@@ -115,6 +116,16 @@ class LocalSettingsRepository(
         _onboardingDone.value = true
     }
 
+    private val _lastSeenWhatsNew = MutableStateFlow(preferences.getInt(KEY_LAST_SEEN_WHATS_NEW, WhatsNew.NONE))
+    override val lastSeenWhatsNew: StateFlow<Int> = _lastSeenWhatsNew.asStateFlow()
+
+    override suspend fun setLastSeenWhatsNew(id: Int) {
+        withContext(ioDispatcher) {
+            preferences.edit(commit = true) { putInt(KEY_LAST_SEEN_WHATS_NEW, id) }
+        }
+        _lastSeenWhatsNew.value = id
+    }
+
     private val _notificationPermissionRequested =
         MutableStateFlow(preferences.getBoolean(KEY_NOTIFICATION_PERMISSION_REQUESTED, false))
     override val notificationPermissionRequested: StateFlow<Boolean> = _notificationPermissionRequested.asStateFlow()
@@ -171,5 +182,6 @@ class LocalSettingsRepository(
         private const val KEY_HEALTH_SYNC = "health_connect_sync"
         private const val KEY_LAST_HEALTH_SYNC = "health_connect_last_sync"
         private const val KEY_ONBOARDING_DONE = "onboarding_done"
+        private const val KEY_LAST_SEEN_WHATS_NEW = "last_seen_whats_new"
     }
 }

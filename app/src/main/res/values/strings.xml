@@ -853,4 +853,13 @@
     <string name="program_import_error_reps">%1$s: reps must be at least 1.</string>
     <string name="program_import_error_weight">%1$s: weight can\'t be negative.</string>
     <string name="program_import_error_duration">%1$s: the duration must be at least 1 second.</string>
+    <!-- What's new -->
+    <string name="whats_new_ai_title">New: build a program with AI</string>
+    <string name="whats_new_ai_body">Let an AI chat such as Gemini or ChatGPT design a program around your goal, schedule and equipment, then import it in one go.</string>
+    <string name="whats_new_ai_step_copy">On Home, tap New program, then Create with AI, and copy the prompt.</string>
+    <string name="whats_new_ai_step_chat">Paste it into any AI chat, answer its questions and pick a training system.</string>
+    <string name="whats_new_ai_step_paste">Copy the JSON it writes, paste it back in the app, check the preview and create your program.</string>
+    <string name="whats_new_step_number">%1$d.</string>
+    <string name="whats_new_try_it">Try it</string>
+    <string name="whats_new_not_now">Not now</string>
 </resources>

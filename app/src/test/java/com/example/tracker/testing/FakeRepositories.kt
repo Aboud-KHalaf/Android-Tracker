@@ -330,6 +330,13 @@ class FakeSettingsRepository : SettingsRepository {
         onboardingDone.value = true
     }
 
+    override val lastSeenWhatsNew = MutableStateFlow(0)
+
+    override suspend fun setLastSeenWhatsNew(id: Int) {
+        writeError?.let { throw it }
+        lastSeenWhatsNew.value = id
+    }
+
     override val themeMode = MutableStateFlow(ThemeMode.SYSTEM)
     override val dynamicColor = MutableStateFlow(false)
 

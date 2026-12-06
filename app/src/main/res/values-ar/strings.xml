@@ -929,4 +929,13 @@
     <string name="program_import_error_reps">%1$s: يجب ألا تقل التكرارات عن 1.</string>
     <string name="program_import_error_weight">%1$s: لا يمكن أن يكون الوزن سالبًا.</string>
     <string name="program_import_error_duration">%1$s: يجب ألا تقل المدة عن ثانية واحدة.</string>
+    <!-- What's new -->
+    <string name="whats_new_ai_title">جديد: أنشئ برنامجك بالذكاء الاصطناعي</string>
+    <string name="whats_new_ai_body">دع مساعد ذكاء اصطناعي مثل Gemini أو ChatGPT يصمم برنامجًا يناسب هدفك وجدولك والمعدات المتاحة، ثم استورده دفعة واحدة.</string>
+    <string name="whats_new_ai_step_copy">من الصفحة الرئيسية، اضغط برنامج جديد ثم إنشاء بالذكاء الاصطناعي، وانسخ البرومبت.</string>
+    <string name="whats_new_ai_step_chat">الصقه في أي مساعد ذكاء اصطناعي، وأجب عن أسئلته واختر نظام التدريب.</string>
+    <string name="whats_new_ai_step_paste">انسخ كود JSON الذي يكتبه، والصقه في التطبيق، وراجع المعاينة ثم أنشئ برنامجك.</string>
+    <string name="whats_new_step_number">%1$d.</string>
+    <string name="whats_new_try_it">جرّبها</string>
+    <string name="whats_new_not_now">ليس الآن</string>
 </resources>

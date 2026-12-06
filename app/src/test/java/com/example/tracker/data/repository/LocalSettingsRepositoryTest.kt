@@ -11,6 +11,7 @@ import com.example.tracker.domain.model.StatColor
 import com.example.tracker.domain.model.StatIcon
 import com.example.tracker.domain.model.PhotoPose
 import com.example.tracker.domain.model.ThemeMode
+import com.example.tracker.domain.onboarding.WhatsNew
 import com.example.tracker.domain.workout.RestTimes
 import java.time.LocalTime
 import kotlinx.coroutines.flow.first
@@ -70,6 +71,20 @@ class LocalSettingsRepositoryTest {
 
         assertEquals(ThemeMode.DARK, settings.themeMode.value)
         assertEquals(ThemeMode.DARK, LocalSettingsRepository(preferences, database, photoStore, dispatcher).themeMode.value)
+    }
+
+    @Test
+    fun lastSeenWhatsNew_defaultsToNoneAndPersists() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val settings = LocalSettingsRepository(preferences, database, photoStore, dispatcher)
+        assertEquals(WhatsNew.NONE, settings.lastSeenWhatsNew.value)
+
+        settings.setLastSeenWhatsNew(WhatsNew.AI_PROGRAM_IMPORT)
+
+        assertEquals(
+            WhatsNew.AI_PROGRAM_IMPORT,
+            LocalSettingsRepository(preferences, database, photoStore, dispatcher).lastSeenWhatsNew.value,
+        )
     }
 
     @Test
