@@ -1,6 +1,6 @@
 # Tracker
 
-An offline-first Android app for tracking your **workouts**, any **stats** you measure (weight, calories, body fat, waist, sleep...) and **progress photos** in one place. Built with Kotlin, Jetpack Compose and Material Design 3.
+An offline-first Android app for planning and tracking your **workouts** (write your program yourself or let an AI chat design it), any **stats** you measure (weight, calories, body fat, waist, sleep...) and **progress photos** in one place. Built with Kotlin, Jetpack Compose and Material Design 3.
 
 All data stays on your device, and you don't need an account. When you want your numbers elsewhere, export any screen's analytics, or everything at once, as a PDF or Excel file. To move to a new phone, back up everything to one file and restore it there. Health Connect sync is optional and reads data that is already on the phone. The app never goes online: it doesn't even ask for internet access.
 
@@ -15,6 +15,15 @@ All data stays on your device, and you don't need an account. When you want your
 - **Put the days in your own order** by dragging them (handle or long press) on the program screen, instead of the weekday order; the order is saved and kept when you reopen the program (Move up/down are in each day's menu too)
 - Keep several programs and choose which one is active; Home shows today's workout from it, or the next one on a rest day
 - Templates are plain data, so new splits need no code
+
+### 🤖 Build a program with AI
+- Let any AI chat (Gemini, ChatGPT, Claude…) design a program around you, then import it in one go: **New program → Create with AI**
+- **Copy prompt** puts a ready-made prompt on the clipboard. It makes the chat interview you (goal, experience, training days and weekdays, session length, equipment, injuries), offer training systems such as Full Body, Upper/Lower, Push/Pull/Legs, Arnold, PHUL, PHAT, 5/3/1 or GZCLP for you to choose from, and talk to you in the app's language
+- The chat answers with the program as JSON. Paste it back (or tap **Paste**) and the app checks it as you go: a preview of every day, weekday and exercise with its sets, reps, weight or hold time, or a list of exactly what to ask the chat to fix
+- **Create program** saves the program, its days in the chat's order and every exercise's targets in one step. Exercises already in your library are matched by name and reused; new ones are added to it
+- Forgiving about what chats usually add (text or a code fence around the JSON, numbers in quotes, lower-case names) and strict about anything that would make a wrong program (sets 1–20, up to 14 days and 30 exercises a day, one training day per weekday)
+- The app never contacts the AI: you copy and paste, so it still has no internet access
+- After updating, a one-time **What's new** dialog on Home explains the feature in three steps and opens it with **Try it**
 
 ### 🏋️ Workouts
 - Add exercises to each training day from your own exercise library, or create one on the spot with its type and target muscle
@@ -81,6 +90,7 @@ All data stays on your device, and you don't need an account. When you want your
 - **Up next widget**: your next training day (or the workout in progress) with a Start/Resume button, plus this week's workout count, in the app's colours and light/dark theme
 
 ### 🎨 Design
+- **What's new** dialog: each new feature worth knowing is announced once on Home after an update (or after onboarding on a fresh install)
 - **Onboarding** on first launch: a short welcome, an optional first program from a split template, and the stats you want to track (every step can be skipped)
 - Material Design 3 with a blue brand theme, plus light and dark modes
 - Animated splash screen (it skips its animation when system animations are off), screen transitions and list animations
@@ -100,6 +110,7 @@ Get the latest APK from the [website](https://aboud-khalaf.github.io/Android-Tra
 | UI | Jetpack Compose, Material 3 |
 | Architecture | MVVM, `StateFlow`, repositories |
 | Navigation | Navigation Compose with type-safe routes (kotlinx.serialization) |
+| JSON | kotlinx.serialization JSON, for programs pasted from an AI chat |
 | Camera | CameraX (`camera-view` with `LifecycleCameraController`); the system photo picker for gallery photos |
 | Images | Coil |
 | Storage | Room (with migrations and exported schemas) |
@@ -145,6 +156,8 @@ app/src/main/java/com/example/tracker/
 ### Programs and training days
 
 A **program** has a weekly schedule of **training days**. Each training day is stored as a plan (`workout_plans`) with its own ordered exercise list and an optional weekday, so workouts, history and progress keep working exactly as before. Updating from an older version moves existing plans into one active program called "My program", unscheduled until you pick weekdays. Days are listed Monday to Sunday until you drag them into your own order, which is stored in `workout_plans.position`.
+
+Programs written by an AI chat come in as JSON in the format the copied prompt describes (`domain/program/ProgramImportPrompt.kt`). `ProgramJson` reads it into a `ProgramDraft`, reporting every problem it finds, and `ProgramRepository.importProgram` saves the draft in one transaction. A test checks that the example inside the prompt always imports.
 
 Each plan exercise has a **default configuration** (target sets, reps, weight or hold time). Starting a workout copies it into the workout's sets; anything left blank repeats last time. Logged sets belong to the workout, so editing targets never changes history.
 
