@@ -90,6 +90,9 @@
             android:name=".reminder.DailyReminderReceiver"
             android:exported="false" />
         <receiver
+            android:name=".reminder.WorkoutReminderReceiver"
+            android:exported="false" />
+        <receiver
             android:name=".reminder.ReminderRescheduleReceiver"
             android:exported="false">
             <intent-filter>

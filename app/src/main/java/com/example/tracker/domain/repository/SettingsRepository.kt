@@ -27,6 +27,16 @@ interface SettingsRepository {
 
     suspend fun setReminderTime(time: LocalTime)
 
+    /** Whether to send a notification at [workoutReminderTime] on training days. Off by default. */
+    val workoutReminderEnabled: StateFlow<Boolean>
+
+    suspend fun setWorkoutReminderEnabled(enabled: Boolean)
+
+    /** Local time of day for the training-day reminder; 8 AM by default. */
+    val workoutReminderTime: StateFlow<LocalTime>
+
+    suspend fun setWorkoutReminderTime(time: LocalTime)
+
     /** How long to rest between sets and between exercises during a workout. */
     val restTimes: StateFlow<RestTimes>
 

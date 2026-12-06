@@ -150,6 +150,19 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun onSetWorkoutReminder_andTime_saveThem() = runTest {
+        val viewModel = createViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+        viewModel.onSetWorkoutReminder(true)
+        viewModel.onSetWorkoutReminderTime(LocalTime.of(17, 45))
+
+        assertEquals(true, viewModel.uiState.value.workoutReminderEnabled)
+        assertEquals(LocalTime.of(17, 45), settings.workoutReminderTime.value)
+        assertEquals(LocalTime.of(17, 45), viewModel.uiState.value.workoutReminderTime)
+    }
+
+    @Test
     fun onSetReminderTime_failure_showsMessage() = runTest {
         settings.writeError = java.io.IOException("disk")
         val viewModel = createViewModel()

@@ -38,6 +38,12 @@ class TrackerApplication : Application() {
             .drop(1)
             .onEach { container.dailyReminder.sync() }
             .launchIn(container.applicationScope)
+        // The same for the training-day reminder.
+        container.workoutReminder.sync()
+        combine(settings.workoutReminderEnabled, settings.workoutReminderTime, ::Pair)
+            .drop(1)
+            .onEach { container.workoutReminder.sync() }
+            .launchIn(container.applicationScope)
         // Mirror the workout in progress, if any, in its notification; this also restores it
         // when the app starts again after the process was ended.
         container.activeWorkoutSession.keepInSync(container.applicationScope)

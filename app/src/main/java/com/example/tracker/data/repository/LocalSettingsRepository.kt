@@ -7,6 +7,7 @@ import com.example.tracker.data.local.TrackerDatabase
 import com.example.tracker.domain.model.ThemeMode
 import com.example.tracker.domain.onboarding.WhatsNew
 import com.example.tracker.domain.reminder.ReminderTime
+import com.example.tracker.domain.reminder.WorkoutReminder
 import com.example.tracker.domain.repository.SettingsRepository
 import com.example.tracker.domain.workout.RestTimes
 import java.time.Instant
@@ -60,15 +61,29 @@ class LocalSettingsRepository(
         _reminderEnabled.value = enabled
     }
 
-    private val _reminderTime = MutableStateFlow(readReminderTime())
+    private val _reminderTime = MutableStateFlow(readTimeOfDay(KEY_REMINDER_MINUTE, ReminderTime.DEFAULT))
     override val reminderTime: StateFlow<LocalTime> = _reminderTime.asStateFlow()
 
     override suspend fun setReminderTime(time: LocalTime) {
-        val minuteOfDay = time.hour * MINUTES_PER_HOUR + time.minute
+        _reminderTime.value = writeTimeOfDay(KEY_REMINDER_MINUTE, time)
+    }
+
+    private val _workoutReminderEnabled = MutableStateFlow(preferences.getBoolean(KEY_WORKOUT_REMINDER, false))
+    override val workoutReminderEnabled: StateFlow<Boolean> = _workoutReminderEnabled.asStateFlow()
+
+    override suspend fun setWorkoutReminderEnabled(enabled: Boolean) {
         withContext(ioDispatcher) {
-            preferences.edit(commit = true) { putInt(KEY_REMINDER_MINUTE, minuteOfDay) }
+            preferences.edit(commit = true) { putBoolean(KEY_WORKOUT_REMINDER, enabled) }
         }
-        _reminderTime.value = LocalTime.of(time.hour, time.minute)
+        _workoutReminderEnabled.value = enabled
+    }
+
+    private val _workoutReminderTime =
+        MutableStateFlow(readTimeOfDay(KEY_WORKOUT_REMINDER_MINUTE, WorkoutReminder.DEFAULT_TIME))
+    override val workoutReminderTime: StateFlow<LocalTime> = _workoutReminderTime.asStateFlow()
+
+    override suspend fun setWorkoutReminderTime(time: LocalTime) {
+        _workoutReminderTime.value = writeTimeOfDay(KEY_WORKOUT_REMINDER_MINUTE, time)
     }
 
     private val _restTimes = MutableStateFlow(readRestTimes())
@@ -149,12 +164,21 @@ class LocalSettingsRepository(
         return ThemeMode.entries.firstOrNull { it.name == stored } ?: ThemeMode.SYSTEM
     }
 
-    /** Stored as minutes after midnight; anything unreadable falls back to the default. */
-    private fun readReminderTime(): LocalTime {
-        val minuteOfDay = preferences.getIntOrNull(KEY_REMINDER_MINUTE)
+    /** Stored as minutes after midnight; anything unreadable falls back to [default]. */
+    private fun readTimeOfDay(key: String, default: LocalTime): LocalTime {
+        val minuteOfDay = preferences.getIntOrNull(key)
             ?.takeIf { it in 0 until MINUTES_PER_DAY }
-            ?: return ReminderTime.DEFAULT
+            ?: return default
         return LocalTime.of(minuteOfDay / MINUTES_PER_HOUR, minuteOfDay % MINUTES_PER_HOUR)
+    }
+
+    /** Saves [time] to the minute and returns what was saved. */
+    private suspend fun writeTimeOfDay(key: String, time: LocalTime): LocalTime {
+        val minuteOfDay = time.hour * MINUTES_PER_HOUR + time.minute
+        withContext(ioDispatcher) {
+            preferences.edit(commit = true) { putInt(key, minuteOfDay) }
+        }
+        return LocalTime.of(time.hour, time.minute)
     }
 
     /** Anything unreadable (e.g. negative) falls back to the default. */
@@ -174,6 +198,8 @@ class LocalSettingsRepository(
         // Named for the daily log the reminder started with; kept so the saved choice carries over.
         private const val KEY_REMINDER = "nutrition_reminder"
         private const val KEY_REMINDER_MINUTE = "nutrition_reminder_minute"
+        private const val KEY_WORKOUT_REMINDER = "workout_reminder"
+        private const val KEY_WORKOUT_REMINDER_MINUTE = "workout_reminder_minute"
         private const val MINUTES_PER_HOUR = 60
         private const val MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR
         private const val KEY_REST_BETWEEN_SETS = "rest_between_sets_seconds"

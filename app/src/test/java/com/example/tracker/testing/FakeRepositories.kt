@@ -25,6 +25,7 @@ import com.example.tracker.domain.model.WorkoutSummary
 import com.example.tracker.domain.photos.PhotoCheckIn
 import com.example.tracker.domain.program.ProgramDraft
 import com.example.tracker.domain.reminder.ReminderTime
+import com.example.tracker.domain.reminder.WorkoutReminder
 import com.example.tracker.domain.repository.CustomStatRepository
 import com.example.tracker.domain.repository.ExerciseRepository
 import com.example.tracker.domain.repository.PlanRepository
@@ -362,6 +363,19 @@ class FakeSettingsRepository : SettingsRepository {
     override suspend fun setReminderEnabled(enabled: Boolean) {
         writeError?.let { throw it }
         reminderEnabled.value = enabled
+    }
+
+    override val workoutReminderEnabled = MutableStateFlow(false)
+    override val workoutReminderTime = MutableStateFlow(WorkoutReminder.DEFAULT_TIME)
+
+    override suspend fun setWorkoutReminderEnabled(enabled: Boolean) {
+        writeError?.let { throw it }
+        workoutReminderEnabled.value = enabled
+    }
+
+    override suspend fun setWorkoutReminderTime(time: LocalTime) {
+        writeError?.let { throw it }
+        workoutReminderTime.value = time
     }
 
     override suspend fun markNotificationPermissionRequested() {

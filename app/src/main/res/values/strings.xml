@@ -424,6 +424,12 @@
     <string name="settings_reminder_description">Only when a stat isn\'t logged today</string>
     <string name="settings_reminder_time">Reminder time</string>
     <string name="settings_reminder_time_title">Remind me at</string>
+    <string name="settings_workout_reminder">Training day reminder</string>
+    <string name="settings_workout_reminder_description">On days your program has a workout you haven\'t done yet</string>
+    <string name="workout_reminder_channel_name">Training day reminders</string>
+    <string name="workout_reminder_channel_description">A reminder on days your program has a workout</string>
+    <string name="workout_reminder_title">Today: %1$s</string>
+    <string name="workout_reminder_text">Your workout is on the schedule today.</string>
     <string name="settings_notifications_blocked">Notifications are off for this app</string>
     <string name="settings_open_system_settings">Settings</string>
     <string name="settings_error_reminder">Couldn\'t change the reminder. Try again.</string>
