@@ -1,5 +1,6 @@
 package com.example.tracker.ui.summary
 
+import com.example.tracker.R
 import com.example.tracker.data.repository.FakeTimeProvider
 import com.example.tracker.domain.model.Exercise
 import com.example.tracker.domain.model.ExerciseType
@@ -14,11 +15,13 @@ import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -101,5 +104,30 @@ class WorkoutSummaryViewModelTest {
         val state = stateOf(WorkoutSummaryViewModel("w1", justFinished = false, workouts, time))()
 
         assertEquals(WorkoutSummaryUiState.NotFound, state)
+    }
+
+    @Test
+    fun deleteWorkout_removesItAndLeaves() = runTest {
+        workouts.activeWorkout.value = finishedWorkout()
+        val viewModel = WorkoutSummaryViewModel("w1", justFinished = false, workouts, time)
+        val state = stateOf(viewModel)
+
+        viewModel.onDeleteWorkout()
+
+        assertEquals(WorkoutSummaryEvent.Deleted, viewModel.events.first())
+        assertEquals(WorkoutSummaryUiState.NotFound, state())
+    }
+
+    @Test
+    fun deleteWorkout_failure_showsAMessageAndKeepsIt() = runTest {
+        workouts.activeWorkout.value = finishedWorkout()
+        workouts.writeError = IllegalStateException("disk full")
+        val viewModel = WorkoutSummaryViewModel("w1", justFinished = false, workouts, time)
+        val state = stateOf(viewModel)
+
+        viewModel.onDeleteWorkout()
+
+        assertEquals(WorkoutSummaryEvent.ShowMessage(R.string.summary_delete_error), viewModel.events.first())
+        assertTrue(state() is WorkoutSummaryUiState.Success)
     }
 }

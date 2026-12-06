@@ -867,6 +867,10 @@
     <string name="summary_exercises">التمارين</string>
     <string name="summary_not_found">هذا التمرين غير متاح.</string>
     <string name="summary_error">تعذّر تحميل هذا التمرين.</string>
+    <string name="summary_delete">حذف التمرين</string>
+    <string name="summary_delete_title">هل تريد حذف هذا التمرين؟</string>
+    <string name="summary_delete_body">ستُزال مجموعاته وملاحظاته وأرقامه القياسية من السجل والتقدّم. لا يمكن التراجع عن ذلك.</string>
+    <string name="summary_delete_error">تعذّر حذف هذا التمرين.</string>
     <string name="action_done">تم</string>
     <string name="settings_dynamic_color">استخدام ألوان الخلفية</string>
     <string name="settings_dynamic_color_description">لوّن التطبيق بحسب خلفية الشاشة بدلًا من الأزرق</string>
