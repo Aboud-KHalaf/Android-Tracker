@@ -162,6 +162,15 @@
     <string name="hold_status_past">+%1$d ث بعد آخر مرة</string>
     <string name="workout_all_sets_done">اكتملت كل المجموعات. أضف مجموعة أخرى أو انتقل للتالي.</string>
     <string name="workout_add_set">إضافة مجموعة</string>
+    <string name="workout_add_exercise">إضافة تمرين</string>
+    <string name="workout_add_exercise_title">إضافة إلى هذا التمرين</string>
+    <string name="workout_exercise_options">خيارات إضافية لـ %1$s</string>
+    <string name="workout_remove_exercise">إزالة من التمرين</string>
+    <string name="workout_remove_exercise_title">هل تريد إزالة %1$s؟</string>
+    <string name="workout_remove_exercise_body">ستُحذف مجموعاته في هذا التمرين. يبقى يوم التدريب كما هو.</string>
+    <string name="workout_remove_exercise_confirm">إزالة</string>
+    <string name="workout_error_add_exercise">تعذّر إضافة التمرين. حاول مرة أخرى.</string>
+    <string name="workout_error_remove_exercise">تعذّر إزالة التمرين. حاول مرة أخرى.</string>
     <string name="rest_between_sets">المجموعة التالية بعد</string>
     <string name="rest_before_exercise">التمرين التالي بعد</string>
     <string name="rest_skip">تخطٍّ</string>

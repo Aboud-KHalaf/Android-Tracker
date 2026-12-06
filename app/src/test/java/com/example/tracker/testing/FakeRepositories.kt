@@ -17,6 +17,7 @@ import com.example.tracker.domain.model.StatOverview
 import com.example.tracker.domain.model.ThemeMode
 import com.example.tracker.domain.model.WeekSummary
 import com.example.tracker.domain.model.Workout
+import com.example.tracker.domain.model.WorkoutExercise
 import com.example.tracker.domain.model.WorkoutPlan
 import com.example.tracker.domain.model.SetType
 import com.example.tracker.domain.model.WorkoutNote
@@ -255,6 +256,27 @@ class FakeWorkoutRepository(private val now: () -> Instant = { Instant.parse("20
     override suspend fun discardWorkout(workoutId: String) {
         writeError?.let { throw it }
         activeWorkout.value = null
+    }
+
+    /** Exercises [addExercise] can add, by id. */
+    val library = mutableMapOf<String, Exercise>()
+    private var nextExerciseId = 1
+
+    override suspend fun addExercise(workoutId: String, exerciseId: String): String {
+        val id = "new-exercise-${nextExerciseId++}"
+        val exercise = requireNotNull(library[exerciseId]) { "Exercise $exerciseId not in the library" }
+        writeWorkout { workout ->
+            val sets = lastTimes[exerciseId].orEmpty().ifEmpty { listOf(null) }.mapIndexed { index, last ->
+                WorkoutSet("new-set-${nextSetId++}", index, last?.weightKg, last?.reps, last?.durationSeconds, null)
+            }
+            workout.copy(exercises = workout.exercises + WorkoutExercise(id, exercise, workout.exercises.size, sets))
+        }
+        return id
+    }
+
+    override suspend fun removeExercise(workoutExerciseId: String) = writeWorkout { workout ->
+        val remaining = workout.exercises.filterNot { it.id == workoutExerciseId }
+        workout.copy(exercises = remaining.mapIndexed { index, exercise -> exercise.copy(position = index) })
     }
 
     override suspend fun addSet(workoutExerciseId: String, type: SetType): String {

@@ -163,6 +163,66 @@ class OfflineFirstWorkoutRepository(
         )
     }
 
+    override suspend fun addExercise(workoutId: String, exerciseId: String): String = database.withTransaction {
+        val workout = requireWorkout(workoutId)
+        check(workout.finishedAt == null) { "Workout $workoutId is already finished" }
+        val now = now()
+        val workoutExerciseId = ids.newId()
+        val position = workoutDao.getWorkoutExercises(workoutId).size
+        workoutDao.upsertWorkoutExercises(
+            listOf(
+                WorkoutExerciseEntity(
+                    id = workoutExerciseId,
+                    workoutId = workoutId,
+                    exerciseId = exerciseId,
+                    position = position,
+                    sync = SyncMetadata.created(now),
+                ),
+            ),
+        )
+        val lastTime = workoutDao.lastCompletedSets(exerciseId)
+        val sets = lastTime.ifEmpty { listOf(null) }.mapIndexed { index, template ->
+            WorkoutSetEntity(
+                id = ids.newId(),
+                workoutExerciseId = workoutExerciseId,
+                position = index,
+                weightKg = template?.weightKg,
+                reps = template?.reps,
+                durationSeconds = template?.durationSeconds,
+                completedAt = null,
+                type = template?.type ?: SetType.NORMAL,
+                sync = SyncMetadata.created(now),
+            )
+        }
+        workoutDao.upsertSets(sets)
+        workoutExerciseId
+    }
+
+    override suspend fun removeExercise(workoutExerciseId: String) {
+        database.withTransaction {
+            val removed = requireNotNull(workoutDao.getWorkoutExercise(workoutExerciseId)) {
+                "Workout exercise $workoutExerciseId not found"
+            }
+            val now = now()
+            workoutDao.softDeleteSetsOfExercise(workoutExerciseId, now)
+            val remaining = workoutDao.getWorkoutExercises(removed.workoutId).filter { it.id != workoutExerciseId }
+            // A superset needs two exercises; the one left behind becomes a plain exercise.
+            val lonelyGroup = removed.supersetGroup?.takeIf { group -> remaining.count { it.supersetGroup == group } == 1 }
+            val renumbered = remaining.mapIndexedNotNull { index, exercise ->
+                val group = exercise.supersetGroup.takeIf { it != lonelyGroup }
+                if (exercise.position == index && exercise.supersetGroup == group) return@mapIndexedNotNull null
+                exercise.copy(position = index, supersetGroup = group, sync = exercise.sync.touched(now))
+            }
+            workoutDao.upsertWorkoutExercises(renumbered + removed.copy(sync = removed.sync.deleted(now)))
+            val workout = requireWorkout(removed.workoutId)
+            val current = workout.currentExercisePosition
+            if (current != null && current >= remaining.size) {
+                val last = remaining.lastIndex.takeIf { it >= 0 }
+                workoutDao.upsertWorkouts(listOf(workout.copy(currentExercisePosition = last, sync = workout.sync.touched(now))))
+            }
+        }
+    }
+
     override suspend fun discardWorkout(workoutId: String) {
         database.withTransaction {
             val workout = requireWorkout(workoutId)

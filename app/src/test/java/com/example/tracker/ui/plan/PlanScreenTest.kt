@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performTouchInput
 import com.example.tracker.domain.model.ExerciseConfig
 import com.example.tracker.domain.model.ExerciseType
 import com.example.tracker.domain.model.MuscleGroup
+import com.example.tracker.ui.common.ExerciseOptionUi
 import com.example.tracker.ui.theme.TrackerTheme
 import java.time.DayOfWeek
 import org.junit.Assert.assertEquals

@@ -12,15 +12,19 @@ import androidx.navigation.toRoute
 import com.example.tracker.R
 import com.example.tracker.TrackerApplication
 import com.example.tracker.core.TimeProvider
+import com.example.tracker.domain.model.ExerciseType
+import com.example.tracker.domain.model.MuscleGroup
 import com.example.tracker.domain.model.SetType
 import com.example.tracker.domain.progress.bestValue
 import com.example.tracker.domain.progress.recordSetIds
+import com.example.tracker.domain.repository.ExerciseRepository
 import com.example.tracker.domain.repository.SettingsRepository
 import com.example.tracker.domain.repository.WorkoutRepository
 import com.example.tracker.domain.workout.RestAlarm
 import com.example.tracker.domain.workout.RestKind
 import com.example.tracker.domain.workout.afterCompleting
 import com.example.tracker.domain.workout.resumeExerciseIndex
+import com.example.tracker.ui.common.ExerciseOptionUi
 import com.example.tracker.ui.common.SetValueUi
 import com.example.tracker.ui.common.launchCatching
 import java.time.Instant
@@ -64,6 +68,7 @@ class ActiveWorkoutViewModel(
     private val settingsRepository: SettingsRepository,
     private val restAlarm: RestAlarm,
     private val time: TimeProvider,
+    private val exerciseRepository: ExerciseRepository,
     private val savedState: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
 
@@ -92,6 +97,12 @@ class ActiveWorkoutViewModel(
                 .catch { emit(ActiveWorkoutUiState.Error) }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), ActiveWorkoutUiState.Loading)
+
+    /** The library, for adding an exercise to this workout. */
+    val exerciseOptions: StateFlow<List<ExerciseOptionUi>> = exerciseRepository.observeExercises()
+        .map { exercises -> exercises.map { ExerciseOptionUi(it.id, it.name, it.type, it.muscleGroup) } }
+        .catch { emit(emptyList()) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), emptyList())
 
     init {
         selection.onEach(savedState::writeSelection).launchIn(viewModelScope)
@@ -256,6 +267,42 @@ class ActiveWorkoutViewModel(
         val state = uiState.value as? ActiveWorkoutUiState.Success ?: return
         viewModelScope.launchCatching(onError = { showMessage(R.string.workout_error_save) }) {
             workoutRepository.setExerciseNote(state.exercise.workoutExerciseId, note)
+        }
+    }
+
+    /** Adds a library exercise after the last one and opens it; [muscleGroup] is set first if given. */
+    fun onAddExercise(exerciseId: String, muscleGroup: MuscleGroup? = null) = addExercise {
+        if (muscleGroup != null) exerciseRepository.setMuscleGroup(exerciseId, muscleGroup)
+        exerciseId
+    }
+
+    /** Creates a new library exercise and adds it to this workout. */
+    fun onCreateExercise(name: String, type: ExerciseType, muscleGroup: MuscleGroup) {
+        val trimmed = name.trim()
+        if (trimmed.isEmpty()) return
+        addExercise { exerciseRepository.createExercise(trimmed, type, muscleGroup) }
+    }
+
+    /** Takes the open exercise and its sets out of this workout; its neighbour opens instead. */
+    fun onRemoveExercise() {
+        val state = uiState.value as? ActiveWorkoutUiState.Success ?: return
+        if (state.exerciseCount <= 1) return
+        viewModelScope.launchCatching(onError = { showMessage(R.string.workout_error_remove_exercise) }) {
+            draft.value = null
+            workoutRepository.removeExercise(state.exercise.workoutExerciseId)
+            val target = state.exerciseIndex.coerceAtMost(state.exerciseCount - 2)
+            selection.value = WorkoutSelection(exerciseIndex = target)
+            workoutRepository.setCurrentExercise(workoutId, target)
+        }
+    }
+
+    private fun addExercise(exerciseId: suspend () -> String) {
+        viewModelScope.launchCatching(onError = { showMessage(R.string.workout_error_add_exercise) }) {
+            saveDraft()
+            workoutRepository.addExercise(workoutId, exerciseId())
+            val last = workoutRepository.observeWorkout(workoutId).first()?.exercises?.lastIndex ?: return@launchCatching
+            selection.value = WorkoutSelection(exerciseIndex = last)
+            workoutRepository.setCurrentExercise(workoutId, last)
         }
     }
 
@@ -430,6 +477,7 @@ class ActiveWorkoutViewModel(
                     settingsRepository = container.settingsRepository,
                     restAlarm = container.restAlarm,
                     time = container.time,
+                    exerciseRepository = container.exerciseRepository,
                     savedState = savedState,
                 )
             }
