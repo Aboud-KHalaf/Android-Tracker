@@ -3,6 +3,7 @@ package com.example.tracker.ui.workout
 import com.example.tracker.domain.model.ExerciseType
 import com.example.tracker.domain.model.SetImprovement
 import com.example.tracker.domain.model.SetType
+import com.example.tracker.domain.model.WeightUnit
 import com.example.tracker.domain.workout.RestKind
 import com.example.tracker.ui.common.SetValueUi
 import java.time.Instant
@@ -128,8 +129,13 @@ sealed interface SetRowUi {
 
 /** Input for the active set; its shape depends on the exercise type. */
 sealed interface SetEditorUi {
-    data class WeightReps(val weightText: String, val repsText: String) : SetEditorUi {
-        val weightKg: Double? get() = SetInput.parseWeight(weightText)
+    /** [weightText] is typed in [unit]; [weightKg] is what it saves as. */
+    data class WeightReps(
+        val weightText: String,
+        val repsText: String,
+        val unit: WeightUnit = WeightUnit.KG,
+    ) : SetEditorUi {
+        val weightKg: Double? get() = SetInput.parseWeight(weightText, unit)
         val reps: Int? get() = SetInput.parseReps(repsText)
         val isWeightValid: Boolean get() = weightKg != null
         val isRepsValid: Boolean get() = reps != null

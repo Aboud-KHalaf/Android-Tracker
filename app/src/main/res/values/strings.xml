@@ -862,4 +862,19 @@
     <string name="whats_new_step_number">%1$d.</string>
     <string name="whats_new_try_it">Try it</string>
     <string name="whats_new_not_now">Not now</string>
+    <!-- Pounds, for when the weight unit is lb; the kg strings above stay for kilograms and exports. -->
+    <string name="value_lb">%1$s lb</string>
+    <string name="set_weight_reps_lb">%1$s lb × %2$d</string>
+    <string name="workout_last_time_weights_lb">%1$s lb</string>
+    <string name="target_weight_lb">%1$s lb</string>
+    <string name="improvement_weight_lb">+%1$s lb</string>
+    <string name="workout_weight_label_lb">Weight (lb)</string>
+    <string name="config_weight_lb">Target weight (lb)</string>
+    <string name="workout_decrease_weight_lb">Decrease weight by %1$s lb</string>
+    <string name="workout_increase_weight_lb">Increase weight by %1$s lb</string>
+    <string name="metric_volume_since_lb">Session volume (lb × reps) since %1$s</string>
+    <string name="settings_weight_unit">Weight unit</string>
+    <string name="settings_weight_unit_kg">Kilograms (kg)</string>
+    <string name="settings_weight_unit_lb">Pounds (lb)</string>
+    <string name="settings_error_weight_unit">Couldn\'t change the weight unit. Try again.</string>
 </resources>

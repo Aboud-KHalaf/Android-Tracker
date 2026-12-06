@@ -1,5 +1,6 @@
 package com.example.tracker.ui.workout
 
+import com.example.tracker.domain.model.WeightUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -45,6 +46,18 @@ class SetInputTest {
         assertEquals("9", SetInput.stepReps("8", 1))
         assertEquals("1", SetInput.stepReps("1", -1))
         assertEquals("1", SetInput.stepReps("", 1))
+    }
+
+    @Test
+    fun pounds_areTypedInPoundsAndSavedInKg() {
+        val kg = SetInput.parseWeight("225", WeightUnit.LB)!!
+        assertEquals(102.058, kg, 0.001)
+        // Back to the same text, not 224.99.
+        assertEquals("225", SetInput.formatWeight(kg, WeightUnit.LB))
+        assertEquals("230", SetInput.stepWeight("225", 1, WeightUnit.LB))
+        assertEquals("5", SetInput.stepWeight("", 1, WeightUnit.LB))
+        // 1,000 kg is the cap in either unit.
+        assertNull(SetInput.parseWeight("2300", WeightUnit.LB))
     }
 
     @Test

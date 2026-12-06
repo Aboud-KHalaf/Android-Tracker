@@ -1,6 +1,7 @@
 package com.example.tracker.ui.workout
 
 import com.example.tracker.domain.model.ExerciseType
+import com.example.tracker.domain.model.WeightUnit
 import com.example.tracker.domain.model.Workout
 import com.example.tracker.domain.model.WorkoutExercise
 import com.example.tracker.domain.model.WorkoutSet
@@ -38,6 +39,8 @@ internal object ActiveWorkoutStateMapper {
         lastNotes: Map<String, String?> = emptyMap(),
         /** Each exercise's all-time best before this workout, by exercise id; see [bestValue]. */
         bests: Map<String, Double?> = emptyMap(),
+        /** The unit the active set's weight is typed in. */
+        unit: WeightUnit = WeightUnit.KG,
     ): ActiveWorkoutUiState {
         if (workout == null || !workout.isInProgress) return ActiveWorkoutUiState.NotFound
         val exercises = workout.exercises.sortedBy { it.position }
@@ -68,7 +71,7 @@ internal object ActiveWorkoutStateMapper {
                         id = set.id,
                         number = number,
                         lastTime = previous?.toSetValue(),
-                        editor = editorFor(current, set, previous, draft),
+                        editor = editorFor(current, set, previous, draft, unit),
                         type = set.type,
                         rpe = set.rpe,
                     )
@@ -134,13 +137,14 @@ internal object ActiveWorkoutStateMapper {
         set: WorkoutSet,
         previous: WorkoutSet?,
         draft: SetDraft?,
+        unit: WeightUnit,
     ): SetEditorUi {
         val ownDraft = draft?.takeIf { it.setId == set.id }
         return when (exercise.exercise.type) {
             ExerciseType.WEIGHT_REPS -> if (ownDraft is SetDraft.WeightReps) {
-                SetEditorUi.WeightReps(ownDraft.weightText, ownDraft.repsText)
+                SetEditorUi.WeightReps(ownDraft.weightText, ownDraft.repsText, unit)
             } else {
-                SetEditorUi.WeightReps(SetInput.formatWeight(set.weightKg), SetInput.formatReps(set.reps))
+                SetEditorUi.WeightReps(SetInput.formatWeight(set.weightKg, unit), SetInput.formatReps(set.reps), unit)
             }
 
             // An open set's stored duration is its prefill (the configured target, else last

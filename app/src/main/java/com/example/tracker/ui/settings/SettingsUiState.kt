@@ -2,6 +2,7 @@ package com.example.tracker.ui.settings
 
 import com.example.tracker.domain.health.HealthAvailability
 import com.example.tracker.domain.model.ThemeMode
+import com.example.tracker.domain.model.WeightUnit
 import com.example.tracker.domain.reminder.ReminderTime
 import com.example.tracker.domain.workout.RestTimes
 import java.time.Instant
@@ -18,6 +19,7 @@ data class SettingsUiState(
     val reminderEnabled: Boolean = true,
     val reminderTime: LocalTime = ReminderTime.DEFAULT,
     val restTimes: RestTimes = RestTimes(),
+    val weightUnit: WeightUnit = WeightUnit.KG,
     val health: HealthUi = HealthUi(),
 ) {
     /** Only one of exporting, backing up, restoring or deleting runs at a time. */

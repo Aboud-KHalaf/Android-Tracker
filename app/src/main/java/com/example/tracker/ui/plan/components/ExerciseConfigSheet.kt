@@ -47,6 +47,8 @@ import com.example.tracker.R
 import com.example.tracker.domain.model.ExerciseConfig
 import com.example.tracker.domain.model.ExerciseType
 import com.example.tracker.ui.common.compactText
+import com.example.tracker.ui.common.LocalWeightUnit
+import com.example.tracker.ui.common.pick
 import com.example.tracker.ui.plan.ExerciseConfigForm
 import com.example.tracker.ui.plan.ExerciseEditorUi
 import com.example.tracker.ui.theme.Dimens
@@ -66,12 +68,13 @@ fun ExerciseConfigSheet(
     onSave: (ExerciseConfig) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val initial = ExerciseConfigForm.from(editor.config)
+    val unit = LocalWeightUnit.current
+    val initial = ExerciseConfigForm.from(editor.config, unit)
     var sets by rememberSaveable(editor.planExerciseId) { mutableIntStateOf(initial.sets) }
     var reps by rememberSaveable(editor.planExerciseId) { mutableStateOf(initial.repsText) }
     var weight by rememberSaveable(editor.planExerciseId) { mutableStateOf(initial.weightText) }
     var hold by rememberSaveable(editor.planExerciseId) { mutableStateOf(initial.holdText) }
-    val form = ExerciseConfigForm(sets, reps, weight, hold)
+    val form = ExerciseConfigForm(sets, reps, weight, hold, unit)
     val config = form.toConfig(editor.type)
     val spacing = MaterialTheme.spacing
 
@@ -107,7 +110,7 @@ fun ExerciseConfigSheet(
                         modifier = Modifier.weight(1f),
                     )
                     TargetField(
-                        label = stringResource(R.string.config_weight),
+                        label = stringResource(unit.pick(R.string.config_weight, R.string.config_weight_lb)),
                         value = weight,
                         onValueChange = { weight = it },
                         isValid = form.isWeightValid,

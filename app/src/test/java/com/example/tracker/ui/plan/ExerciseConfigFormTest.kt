@@ -2,6 +2,7 @@ package com.example.tracker.ui.plan
 
 import com.example.tracker.domain.model.ExerciseConfig
 import com.example.tracker.domain.model.ExerciseType
+import com.example.tracker.domain.model.WeightUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -61,5 +62,15 @@ class ExerciseConfigFormTest {
         val config = ExerciseConfig(targetSets = 5, targetReps = 5, targetWeightKg = 102.5)
 
         assertEquals(config, ExerciseConfigForm.from(config).toConfig(ExerciseType.WEIGHT_REPS))
+    }
+
+    @Test
+    fun pounds_showAndSaveTheTargetInTheUsersUnit() {
+        val form = ExerciseConfigForm.from(ExerciseConfig(targetSets = 3, targetWeightKg = 100.0), WeightUnit.LB)
+        assertEquals("220.46", form.weightText)
+
+        val saved = form.copy(weightText = "135").toConfig(ExerciseType.WEIGHT_REPS)!!
+
+        assertEquals(61.235, saved.targetWeightKg!!, 0.001)
     }
 }

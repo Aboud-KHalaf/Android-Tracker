@@ -11,6 +11,7 @@ import com.example.tracker.domain.model.StatColor
 import com.example.tracker.domain.model.StatIcon
 import com.example.tracker.domain.model.PhotoPose
 import com.example.tracker.domain.model.ThemeMode
+import com.example.tracker.domain.model.WeightUnit
 import com.example.tracker.domain.onboarding.WhatsNew
 import com.example.tracker.domain.workout.RestTimes
 import java.time.LocalTime
@@ -96,6 +97,17 @@ class LocalSettingsRepositoryTest {
         settings.setReminderEnabled(false)
 
         assertEquals(false, LocalSettingsRepository(preferences, database, photoStore, dispatcher).reminderEnabled.value)
+    }
+
+    @Test
+    fun weightUnit_defaultsToKgAndPersists() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val settings = LocalSettingsRepository(preferences, database, photoStore, dispatcher)
+        assertEquals(WeightUnit.KG, settings.weightUnit.value)
+
+        settings.setWeightUnit(WeightUnit.LB)
+
+        assertEquals(WeightUnit.LB, LocalSettingsRepository(preferences, database, photoStore, dispatcher).weightUnit.value)
     }
 
     @Test

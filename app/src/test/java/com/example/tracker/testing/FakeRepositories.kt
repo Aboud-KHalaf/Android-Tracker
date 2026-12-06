@@ -16,6 +16,7 @@ import com.example.tracker.domain.model.StatEntry
 import com.example.tracker.domain.model.StatOverview
 import com.example.tracker.domain.model.ThemeMode
 import com.example.tracker.domain.model.WeekSummary
+import com.example.tracker.domain.model.WeightUnit
 import com.example.tracker.domain.model.Workout
 import com.example.tracker.domain.model.WorkoutPlan
 import com.example.tracker.domain.model.SetType
@@ -348,6 +349,12 @@ class FakeSettingsRepository : SettingsRepository {
     override val reminderTime = MutableStateFlow(ReminderTime.DEFAULT)
     override val notificationPermissionRequested = MutableStateFlow(false)
     override val restTimes = MutableStateFlow(RestTimes())
+    override val weightUnit = MutableStateFlow(WeightUnit.KG)
+
+    override suspend fun setWeightUnit(unit: WeightUnit) {
+        writeError?.let { throw it }
+        weightUnit.value = unit
+    }
 
     override suspend fun setRestTimes(times: RestTimes) {
         writeError?.let { throw it }

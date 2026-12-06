@@ -23,7 +23,8 @@ fun WorkoutSet.toSetValue(): SetValueUi? = when {
 @Composable
 @ReadOnlyComposable
 fun SetValueUi.text(): String = when (this) {
-    is SetValueUi.WeightReps -> stringResource(R.string.set_weight_reps, formatWeight(weightKg, currentLocale()), reps)
+    is SetValueUi.WeightReps ->
+        stringResource(LocalWeightUnit.current.pick(R.string.set_weight_reps, R.string.set_weight_reps_lb), weightNumber(weightKg), reps)
     is SetValueUi.Hold -> formatClock(seconds)
 }
 
@@ -34,15 +35,15 @@ fun SetValueUi.text(): String = when (this) {
 @Composable
 @ReadOnlyComposable
 fun List<SetValueUi>.compactText(): String {
-    val locale = currentLocale()
     val separator = stringResource(R.string.separator_dot)
     val parts = map { value ->
         when (value) {
             is SetValueUi.WeightReps ->
-                stringResource(R.string.set_weight_reps_compact, formatWeight(value.weightKg, locale), value.reps)
+                stringResource(R.string.set_weight_reps_compact, weightNumber(value.weightKg), value.reps)
             is SetValueUi.Hold -> formatClock(value.seconds)
         }
     }
     val joined = parts.joinToString(separator)
-    return if (firstOrNull() is SetValueUi.WeightReps) stringResource(R.string.workout_last_time_weights, joined) else joined
+    val weightsRes = LocalWeightUnit.current.pick(R.string.workout_last_time_weights, R.string.workout_last_time_weights_lb)
+    return if (firstOrNull() is SetValueUi.WeightReps) stringResource(weightsRes, joined) else joined
 }

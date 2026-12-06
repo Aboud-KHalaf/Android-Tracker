@@ -53,9 +53,9 @@ import com.example.tracker.ui.common.StateCrossfade
 import com.example.tracker.ui.common.compactText
 import com.example.tracker.ui.common.currentLocale
 import com.example.tracker.ui.common.formatDuration
-import com.example.tracker.ui.common.formatNumber
 import com.example.tracker.ui.common.longDate
 import com.example.tracker.ui.common.text
+import com.example.tracker.ui.common.volumeText
 import com.example.tracker.ui.theme.Dimens
 import com.example.tracker.ui.theme.spacing
 import com.example.tracker.ui.theme.tabularNumbers
@@ -179,7 +179,7 @@ private fun SummaryContent(
                     FigureTile(stringResource(R.string.summary_sets), state.setCount.toString(), Modifier.weight(1f))
                     FigureTile(
                         label = stringResource(R.string.summary_volume),
-                        value = stringResource(R.string.value_kg, formatNumber(state.volumeKg, locale)),
+                        value = volumeText(state.volumeKg),
                         detail = state.volumeChangeKg?.let { change -> volumeChangeText(change) },
                         modifier = Modifier.weight(1f),
                     )
@@ -237,7 +237,7 @@ private fun SummaryContent(
 private fun volumeChangeText(change: Double): String {
     if (change == 0.0) return stringResource(R.string.summary_volume_same)
     val sign = if (change > 0) "+" else "−"
-    val amount = stringResource(R.string.value_kg, formatNumber(abs(change), currentLocale()))
+    val amount = volumeText(abs(change))
     return stringResource(R.string.summary_volume_change, sign + amount)
 }
 

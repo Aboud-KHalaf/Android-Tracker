@@ -5,6 +5,7 @@ import androidx.core.content.edit
 import com.example.tracker.data.local.ProgressPhotoStore
 import com.example.tracker.data.local.TrackerDatabase
 import com.example.tracker.domain.model.ThemeMode
+import com.example.tracker.domain.model.WeightUnit
 import com.example.tracker.domain.onboarding.WhatsNew
 import com.example.tracker.domain.reminder.ReminderTime
 import com.example.tracker.domain.repository.SettingsRepository
@@ -69,6 +70,19 @@ class LocalSettingsRepository(
             preferences.edit(commit = true) { putInt(KEY_REMINDER_MINUTE, minuteOfDay) }
         }
         _reminderTime.value = LocalTime.of(time.hour, time.minute)
+    }
+
+    private val _weightUnit = MutableStateFlow(
+        preferences.getString(KEY_WEIGHT_UNIT, null)
+            .let { stored -> WeightUnit.entries.firstOrNull { it.name == stored } ?: WeightUnit.KG },
+    )
+    override val weightUnit: StateFlow<WeightUnit> = _weightUnit.asStateFlow()
+
+    override suspend fun setWeightUnit(unit: WeightUnit) {
+        withContext(ioDispatcher) {
+            preferences.edit(commit = true) { putString(KEY_WEIGHT_UNIT, unit.name) }
+        }
+        _weightUnit.value = unit
     }
 
     private val _restTimes = MutableStateFlow(readRestTimes())
@@ -176,7 +190,8 @@ class LocalSettingsRepository(
         private const val KEY_REMINDER_MINUTE = "nutrition_reminder_minute"
         private const val MINUTES_PER_HOUR = 60
         private const val MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR
-        private const val KEY_REST_BETWEEN_SETS = "rest_between_sets_seconds"
+        private const val KEY_WEIGHT_UNIT = "weight_unit"
+        private const val KEY_REST_BETWEEN_SETS ="rest_between_sets_seconds"
         private const val KEY_REST_BETWEEN_EXERCISES = "rest_between_exercises_seconds"
         private const val KEY_NOTIFICATION_PERMISSION_REQUESTED = "notification_permission_requested"
         private const val KEY_HEALTH_SYNC = "health_connect_sync"

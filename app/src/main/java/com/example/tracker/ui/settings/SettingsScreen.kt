@@ -77,6 +77,7 @@ import com.example.tracker.R
 import com.example.tracker.domain.export.ExportFormat
 import com.example.tracker.domain.health.HealthAvailability
 import com.example.tracker.domain.model.ThemeMode
+import com.example.tracker.domain.model.WeightUnit
 import com.example.tracker.domain.workout.RestKind
 import com.example.tracker.reminder.canScheduleExactAlarms
 import com.example.tracker.ui.common.DestructiveConfirmDialog
@@ -94,6 +95,7 @@ import com.example.tracker.ui.settings.components.HealthConnectSection
 import com.example.tracker.ui.settings.components.ReminderTimeDialog
 import com.example.tracker.ui.settings.components.RestTimeDialog
 import com.example.tracker.ui.settings.components.ThemeModeOptions
+import com.example.tracker.ui.settings.components.WeightUnitOptions
 import com.example.tracker.ui.theme.Dimens
 import com.example.tracker.ui.theme.spacing
 import kotlinx.coroutines.launch
@@ -150,6 +152,7 @@ fun SettingsRoute(
         onSetReminderTime = viewModel::onSetReminderTime,
         onSetRestBetweenSets = viewModel::onSetRestBetweenSets,
         onSetRestBetweenExercises = viewModel::onSetRestBetweenExercises,
+        onSelectWeightUnit = viewModel::onSelectWeightUnit,
         exactAlarmsAllowed = exactAlarmsAllowed,
         onAllowExactAlarms = context::openExactAlarmSettings,
         healthActions = HealthConnectActions(
@@ -190,6 +193,7 @@ fun SettingsScreen(
     healthActions: HealthConnectActions = HealthConnectActions(),
     onSetRestBetweenSets: (seconds: Int) -> Unit = {},
     onSetRestBetweenExercises: (seconds: Int) -> Unit = {},
+    onSelectWeightUnit: (WeightUnit) -> Unit = {},
     exportFileName: (ExportFormat) -> String = { "" },
     onExportAllData: (ExportFormat, destination: String) -> Unit = { _, _ -> },
     backupFileName: () -> String = { "" },
@@ -272,6 +276,12 @@ fun SettingsScreen(
                     title = stringResource(R.string.settings_workout),
                     modifier = Modifier.padding(start = spacing.lg, end = spacing.lg, top = spacing.lg),
                 )
+                Text(
+                    text = stringResource(R.string.settings_weight_unit),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(start = spacing.lg, end = spacing.lg, top = spacing.sm),
+                )
+                WeightUnitOptions(selected = uiState.weightUnit, onSelect = onSelectWeightUnit)
                 RestTimeItem(
                     title = stringResource(R.string.settings_rest_between_sets),
                     seconds = uiState.restTimes.betweenSetsSeconds,

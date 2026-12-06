@@ -15,6 +15,7 @@ import com.example.tracker.domain.health.HealthAvailability
 import com.example.tracker.domain.export.ReportExporter
 import com.example.tracker.domain.export.exportFileName
 import com.example.tracker.domain.model.ThemeMode
+import com.example.tracker.domain.model.WeightUnit
 import com.example.tracker.domain.repository.BackupRepository
 import com.example.tracker.domain.repository.CustomStatRepository
 import com.example.tracker.domain.repository.ExerciseRepository
@@ -95,8 +96,8 @@ class SettingsViewModel(
             combine(dataOperation, healthUi, ::Pair),
             settingsRepository.reminderEnabled,
             settingsRepository.reminderTime,
-            settingsRepository.restTimes,
-        ) { (themeMode, dynamicColor), (operation, health), reminder, reminderTime, restTimes ->
+            combine(settingsRepository.restTimes, settingsRepository.weightUnit, ::Pair),
+        ) { (themeMode, dynamicColor), (operation, health), reminder, reminderTime, (restTimes, weightUnit) ->
             SettingsUiState(
                 themeMode = themeMode,
                 dynamicColor = dynamicColor,
@@ -107,6 +108,7 @@ class SettingsViewModel(
                 reminderEnabled = reminder,
                 reminderTime = reminderTime,
                 restTimes = restTimes,
+                weightUnit = weightUnit,
                 health = health,
             )
         }.stateIn(
@@ -118,6 +120,7 @@ class SettingsViewModel(
                 reminderEnabled = settingsRepository.reminderEnabled.value,
                 reminderTime = settingsRepository.reminderTime.value,
                 restTimes = settingsRepository.restTimes.value,
+                weightUnit = settingsRepository.weightUnit.value,
                 health = HealthUi(
                     availability = healthAvailability.value,
                     isEnabled = settingsRepository.healthSyncEnabled.value,
@@ -147,6 +150,12 @@ class SettingsViewModel(
     fun onSetReminderTime(time: LocalTime) {
         viewModelScope.launchCatching(onError = { showMessage(R.string.settings_error_reminder) }) {
             settingsRepository.setReminderTime(time)
+        }
+    }
+
+    fun onSelectWeightUnit(unit: WeightUnit) {
+        viewModelScope.launchCatching(onError = { showMessage(R.string.settings_error_weight_unit) }) {
+            settingsRepository.setWeightUnit(unit)
         }
     }
 

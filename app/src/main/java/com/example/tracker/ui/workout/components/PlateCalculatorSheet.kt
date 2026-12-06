@@ -1,5 +1,6 @@
 package com.example.tracker.ui.workout.components
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,8 +34,10 @@ import androidx.compose.ui.unit.dp
 import com.example.tracker.R
 import com.example.tracker.domain.workout.PlateCalculator
 import com.example.tracker.domain.workout.PlateLoad
+import com.example.tracker.ui.common.LocalWeightUnit
 import com.example.tracker.ui.common.currentLocale
 import com.example.tracker.ui.common.formatWeight
+import com.example.tracker.ui.common.pick
 import com.example.tracker.ui.theme.spacing
 
 private val PlateWidth = 14.dp
@@ -43,13 +46,22 @@ private val MaxPlateHeight = 96.dp
 private val BarHeight = 10.dp
 private val BarWidth = 40.dp
 
-/** Shows which plates go on each side of the bar for [weightKg], with a choice of bar. */
+/**
+ * Shows which plates go on each side of the bar for [weightKg], with a choice of bar. It
+ * counts in the user's weight unit, with that unit's usual plates and bars.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlateCalculatorSheet(weightKg: Double?, onDismiss: () -> Unit) {
-    var barKg by rememberSaveable { mutableDoubleStateOf(PlateCalculator.BARS_KG.first()) }
+    val unit = LocalWeightUnit.current
+    val bars = PlateCalculator.bars(unit)
+    val plates = PlateCalculator.plates(unit)
+    // The bar, in the user's unit; a new unit starts again from its usual bar.
+    var bar by rememberSaveable(unit) { mutableDoubleStateOf(bars.first()) }
+    val total = weightKg?.let(unit::fromKg)
+    val valueRes = unit.pick(R.string.value_kg, R.string.value_lb)
     val locale = currentLocale()
-    fun kg(value: Double) = formatWeight(value, locale)
+    fun number(value: Double) = formatWeight(value, locale)
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
@@ -59,36 +71,37 @@ fun PlateCalculatorSheet(weightKg: Double?, onDismiss: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.lg),
         ) {
             Text(
-                text = weightKg?.let { stringResource(R.string.plates_title, stringResource(R.string.value_kg, kg(it))) }
+                text = total?.let { stringResource(R.string.plates_title, stringResource(valueRes, number(it))) }
                     ?: stringResource(R.string.plates_action),
                 style = MaterialTheme.typography.titleLarge,
             )
             Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)) {
                 Text(stringResource(R.string.plates_bar), style = MaterialTheme.typography.labelLarge)
                 SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    PlateCalculator.BARS_KG.forEachIndexed { index, bar ->
+                    bars.forEachIndexed { index, option ->
                         SegmentedButton(
-                            selected = bar == barKg,
-                            onClick = { barKg = bar },
-                            shape = SegmentedButtonDefaults.itemShape(index, PlateCalculator.BARS_KG.size),
-                        ) { Text(stringResource(R.string.value_kg, kg(bar))) }
+                            selected = option == bar,
+                            onClick = { bar = option },
+                            shape = SegmentedButtonDefaults.itemShape(index, bars.size),
+                        ) { Text(stringResource(valueRes, number(option))) }
                     }
                 }
             }
-            val load = weightKg?.let { PlateCalculator.load(it, barKg) }
+            val load = total?.let { PlateCalculator.load(it, bar, plates) }
             when {
-                weightKg == null -> Text(stringResource(R.string.plates_no_weight))
-                load == null -> Text(stringResource(R.string.plates_below_bar, stringResource(R.string.value_kg, kg(barKg))))
-                else -> PlateLoadContent(load, ::kg)
+                total == null -> Text(stringResource(R.string.plates_no_weight))
+                load == null -> Text(stringResource(R.string.plates_below_bar, stringResource(valueRes, number(bar))))
+                else -> PlateLoadContent(load, plates, valueRes, ::number)
             }
         }
     }
 }
 
+/** [plates] is the gym's set, heaviest first; [valueRes] puts the unit on a number from [number]. */
 @Composable
-private fun PlateLoadContent(load: PlateLoad, kg: (Double) -> String) {
+private fun PlateLoadContent(load: PlateLoad, plates: List<Double>, @StringRes valueRes: Int, number: (Double) -> String) {
     Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md)) {
-        BarDrawing(load.perSideKg)
+        BarDrawing(load.perSideKg, plates)
         Text(
             text = if (load.perSideKg.isEmpty()) {
                 stringResource(R.string.plates_just_bar)
@@ -96,14 +109,14 @@ private fun PlateLoadContent(load: PlateLoad, kg: (Double) -> String) {
                 val separator = stringResource(R.string.plates_separator)
                 stringResource(
                     R.string.plates_each_side,
-                    stringResource(R.string.value_kg, load.perSideKg.joinToString(separator) { plate -> kg(plate) }),
+                    stringResource(valueRes, load.perSideKg.joinToString(separator) { plate -> number(plate) }),
                 )
             },
             style = MaterialTheme.typography.titleMedium,
         )
         if (load.missingKg > 0) {
             Text(
-                text = stringResource(R.string.plates_missing, stringResource(R.string.value_kg, kg(load.missingKg))),
+                text = stringResource(R.string.plates_missing, stringResource(valueRes, number(load.missingKg))),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.error,
             )
@@ -113,8 +126,8 @@ private fun PlateLoadContent(load: PlateLoad, kg: (Double) -> String) {
 
 /** One side of the bar: its sleeve with the plates, heaviest nearest the middle. Decorative; the text says it. */
 @Composable
-private fun BarDrawing(plates: List<Double>) {
-    val heaviest = PlateCalculator.STANDARD_PLATES_KG.max()
+private fun BarDrawing(loaded: List<Double>, plates: List<Double>) {
+    val heaviest = plates.max()
     Row(
         modifier = Modifier
             .height(MaxPlateHeight)
@@ -128,13 +141,13 @@ private fun BarDrawing(plates: List<Double>) {
                 .height(BarHeight)
                 .background(MaterialTheme.colorScheme.outline, RoundedCornerShape(2.dp)),
         )
-        plates.forEach { plate ->
+        loaded.forEach { plate ->
             val height: Dp = MinPlateHeight + (MaxPlateHeight - MinPlateHeight) * (plate / heaviest).toFloat()
             Box(
                 Modifier
                     .width(PlateWidth)
                     .height(height)
-                    .background(plateColor(plate), RoundedCornerShape(3.dp)),
+                    .background(plateColor(plate, plates), RoundedCornerShape(3.dp)),
             )
         }
         Box(
@@ -148,9 +161,9 @@ private fun BarDrawing(plates: List<Double>) {
 
 /** A colour per plate size, from the theme, so it works in light and dark. */
 @Composable
-private fun plateColor(plate: Double): Color {
+private fun plateColor(plate: Double, plates: List<Double>): Color {
     val colors = MaterialTheme.colorScheme
     val palette = listOf(colors.primary, colors.tertiary, colors.secondary, colors.onSurfaceVariant)
-    val index = PlateCalculator.STANDARD_PLATES_KG.indexOf(plate).coerceAtLeast(0)
+    val index = plates.indexOf(plate).coerceAtLeast(0)
     return palette[index % palette.size]
 }
