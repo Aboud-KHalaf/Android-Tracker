@@ -14,6 +14,7 @@ import com.example.tracker.domain.progress.toSessions
 import com.example.tracker.domain.progress.weightSet
 import com.example.tracker.domain.workout.RestKind
 import com.example.tracker.domain.workout.RestTimes
+import com.example.tracker.testing.FakeExerciseRepository
 import com.example.tracker.testing.FakeRestAlarm
 import com.example.tracker.testing.FakeSettingsRepository
 import com.example.tracker.testing.FakeWorkoutRepository
@@ -45,6 +46,7 @@ class ActiveWorkoutViewModelTest {
     private val time = FakeTimeProvider(Instant.parse("2026-10-03T09:00:00Z"))
     private val workouts = FakeWorkoutRepository(now = { time.now() })
     private val restAlarm = FakeRestAlarm()
+    private val exercises = FakeExerciseRepository()
     private val settings = FakeSettingsRepository().apply {
         restTimes.value = RestTimes(betweenSetsSeconds = 90, betweenExercisesSeconds = 120)
     }
@@ -76,7 +78,7 @@ class ActiveWorkoutViewModelTest {
         workouts.lastTimes["bench"] = listOf(set("p1", 0, 45.0, 10), set("p2", 1, 50.0, 8), set("p3", 2, 50.0, 8))
     }
 
-    private fun createViewModel() = ActiveWorkoutViewModel("w1", workouts, settings, restAlarm, time)
+    private fun createViewModel() = ActiveWorkoutViewModel("w1", workouts, settings, restAlarm, time, exercises)
 
     private fun TestScope.collectState(viewModel: ActiveWorkoutViewModel): () -> ActiveWorkoutUiState.Success {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
@@ -404,7 +406,7 @@ class ActiveWorkoutViewModelTest {
     fun recreatedFromSavedState_keepsTheRunningHoldAndItsClock() = runTest {
         usePlankWorkout()
         val savedState = SavedStateHandle()
-        val before = ActiveWorkoutViewModel("w1", workouts, settings, restAlarm, time, savedState)
+        val before = ActiveWorkoutViewModel("w1", workouts, settings, restAlarm, time, exercises, savedState)
         collectState(before)
         before.onToggleTimer()
         time.advance(Duration.ofSeconds(20))
@@ -412,7 +414,7 @@ class ActiveWorkoutViewModelTest {
         // Android ends the app in the background; its saved state comes back as plain values.
         val restored = SavedStateHandle(savedState.keys().associateWith { savedState.get<Any?>(it) })
         time.advance(Duration.ofSeconds(10))
-        val after = collectState(ActiveWorkoutViewModel("w1", workouts, settings, restAlarm, time, restored))
+        val after = collectState(ActiveWorkoutViewModel("w1", workouts, settings, restAlarm, time, exercises, restored))
 
         assertTrue(after().hold().isRunning)
         assertEquals(30, after().hold().secondsAt(time.now()))
@@ -421,11 +423,11 @@ class ActiveWorkoutViewModelTest {
     @Test
     fun recreatedFromSavedState_keepsTypedInput() = runTest {
         val savedState = SavedStateHandle()
-        val before = ActiveWorkoutViewModel("w1", workouts, settings, restAlarm, time, savedState)
+        val before = ActiveWorkoutViewModel("w1", workouts, settings, restAlarm, time, exercises, savedState)
         collectState(before)
         before.onWeightTextChange("52.5")
 
-        val after = collectState(ActiveWorkoutViewModel("w1", workouts, settings, restAlarm, time, savedState))
+        val after = collectState(ActiveWorkoutViewModel("w1", workouts, settings, restAlarm, time, exercises, savedState))
 
         assertEquals(SetEditorUi.WeightReps("52.5", "8"), after().editor())
     }
@@ -547,13 +549,13 @@ class ActiveWorkoutViewModelTest {
     @Test
     fun recreatedFromSavedState_keepsTheRestCountingDown() = runTest {
         val savedState = SavedStateHandle()
-        val before = ActiveWorkoutViewModel("w1", workouts, settings, restAlarm, time, savedState)
+        val before = ActiveWorkoutViewModel("w1", workouts, settings, restAlarm, time, exercises, savedState)
         collectState(before)
         before.onCompleteSet()
 
         val restored = SavedStateHandle(savedState.keys().associateWith { savedState.get<Any?>(it) })
         time.advance(Duration.ofSeconds(40))
-        val after = collectState(ActiveWorkoutViewModel("w1", workouts, settings, restAlarm, time, restored))
+        val after = collectState(ActiveWorkoutViewModel("w1", workouts, settings, restAlarm, time, exercises, restored))
 
         assertEquals(50, after().rest!!.remainingSecondsAt(time.now()))
     }

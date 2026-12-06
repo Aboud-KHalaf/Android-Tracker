@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -20,11 +22,13 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Whatshot
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -52,8 +56,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.tracker.R
 import com.example.tracker.ui.common.NoteDialog
 import com.example.tracker.ui.workout.components.ExerciseNote
+import com.example.tracker.domain.model.ExerciseType
+import com.example.tracker.domain.model.MuscleGroup
 import com.example.tracker.domain.model.SetType
 import com.example.tracker.domain.workout.RestKind
+import com.example.tracker.ui.common.AddExerciseSheet
+import com.example.tracker.ui.common.DestructiveConfirmDialog
+import com.example.tracker.ui.common.ExerciseOptionUi
 import com.example.tracker.ui.common.text
 import com.example.tracker.ui.common.ErrorContent
 import com.example.tracker.ui.common.LoadingContent
@@ -95,6 +104,7 @@ fun ActiveWorkoutRoute(
     viewModel: ActiveWorkoutViewModel = viewModel(factory = ActiveWorkoutViewModel.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val exerciseOptions by viewModel.exerciseOptions.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -160,10 +170,23 @@ fun ActiveWorkoutRoute(
             onPreviousExercise = viewModel::onPreviousExercise,
             onNextExercise = viewModel::onNextExercise,
             onRetry = viewModel::onRetry,
+            exercises = WorkoutExerciseActions(
+                onAdd = viewModel::onAddExercise,
+                onCreate = viewModel::onCreateExercise,
+                onRemove = viewModel::onRemoveExercise,
+            ),
         ),
+        exerciseOptions = exerciseOptions,
         modifier = modifier,
     )
 }
+
+/** Adding exercises to the workout and taking the open one out. */
+data class WorkoutExerciseActions(
+    val onAdd: (exerciseId: String, muscleGroup: MuscleGroup?) -> Unit = { _, _ -> },
+    val onCreate: (name: String, type: ExerciseType, muscleGroup: MuscleGroup) -> Unit = { _, _, _ -> },
+    val onRemove: () -> Unit = {},
+)
 
 /** User actions on the Active workout screen. */
 data class ActiveWorkoutActions(
@@ -185,18 +208,22 @@ data class ActiveWorkoutActions(
     val onPreviousExercise: () -> Unit = {},
     val onNextExercise: () -> Unit = {},
     val onRetry: () -> Unit = {},
+    val exercises: WorkoutExerciseActions = WorkoutExerciseActions(),
 )
 
-/** Stateless Active workout screen. */
+/** Stateless Active workout screen. [exerciseOptions] is the library, for adding an exercise. */
 @Composable
 fun ActiveWorkoutScreen(
     uiState: ActiveWorkoutUiState,
     actions: ActiveWorkoutActions,
     modifier: Modifier = Modifier,
+    exerciseOptions: List<ExerciseOptionUi> = emptyList(),
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     var showEndDialog by rememberSaveable { mutableStateOf(false) }
     var showWorkoutNote by rememberSaveable { mutableStateOf(false) }
+    var showAddExercise by rememberSaveable { mutableStateOf(false) }
+    var confirmRemoveExercise by rememberSaveable { mutableStateOf(false) }
     val success = uiState as? ActiveWorkoutUiState.Success
     // Finishing asks first only when something would be lost or there is nothing to save.
     val requestFinish = {
@@ -245,6 +272,10 @@ fun ActiveWorkoutScreen(
                 actions = actions,
                 innerPadding = innerPadding,
                 onMinimizeRest = { minimizedRestStart = it.startedAt.epochSecond },
+                exerciseRequests = ExerciseRequests(
+                    onAdd = { showAddExercise = true },
+                    onRemove = { confirmRemoveExercise = true },
+                ),
             )
         }
     }
@@ -263,7 +294,52 @@ fun ActiveWorkoutScreen(
     }
 
     if (showEndDialog && success != null) EndWorkoutDialog(success, actions, onDismiss = { showEndDialog = false })
+
+    ExerciseEditDialogs(
+        showAdd = showAddExercise,
+        removeName = success?.exercise?.name?.takeIf { confirmRemoveExercise },
+        options = exerciseOptions,
+        actions = actions.exercises,
+        onDismissAdd = { showAddExercise = false },
+        onDismissRemove = { confirmRemoveExercise = false },
+    )
 }
+
+/** The add-exercise sheet while [showAdd]; asks before removing [removeName] while it is set. */
+@Composable
+private fun ExerciseEditDialogs(
+    showAdd: Boolean,
+    removeName: String?,
+    options: List<ExerciseOptionUi>,
+    actions: WorkoutExerciseActions,
+    onDismissAdd: () -> Unit,
+    onDismissRemove: () -> Unit,
+) {
+    if (showAdd) {
+        AddExerciseSheet(
+            options = options,
+            onAdd = actions.onAdd,
+            onCreate = actions.onCreate,
+            onDismiss = onDismissAdd,
+            title = stringResource(R.string.workout_add_exercise_title),
+        )
+    }
+    if (removeName != null) {
+        DestructiveConfirmDialog(
+            title = stringResource(R.string.workout_remove_exercise_title, removeName),
+            body = stringResource(R.string.workout_remove_exercise_body),
+            confirmLabel = stringResource(R.string.workout_remove_exercise_confirm),
+            onConfirm = {
+                onDismissRemove()
+                actions.onRemove()
+            },
+            onDismiss = onDismissRemove,
+        )
+    }
+}
+
+/** Opening the add-exercise sheet, or asking before removing the open exercise. */
+private data class ExerciseRequests(val onAdd: () -> Unit = {}, val onRemove: () -> Unit = {})
 
 /** Discard a workout with nothing logged, or finish one that still has open sets. */
 @Composable
@@ -296,6 +372,7 @@ private fun WorkoutBody(
     actions: ActiveWorkoutActions,
     innerPadding: PaddingValues,
     onMinimizeRest: (RestUi) -> Unit,
+    exerciseRequests: ExerciseRequests,
 ) {
     val success = uiState as? ActiveWorkoutUiState.Success
     val rest = success?.rest
@@ -308,7 +385,7 @@ private fun WorkoutBody(
             modifier = Modifier.padding(innerPadding),
         )
     } else {
-        WorkoutStateContent(uiState, actions, innerPadding)
+        WorkoutStateContent(uiState, actions, innerPadding, exerciseRequests)
     }
 }
 
@@ -362,6 +439,7 @@ private fun WorkoutStateContent(
     uiState: ActiveWorkoutUiState,
     actions: ActiveWorkoutActions,
     innerPadding: PaddingValues,
+    exerciseRequests: ExerciseRequests,
 ) {
     StateCrossfade(uiState) { state ->
         when (state) {
@@ -379,7 +457,7 @@ private fun WorkoutStateContent(
                 transitionSpec = { sharedAxisX(forward = targetState.exerciseIndex > initialState.exerciseIndex) },
                 contentKey = { it.exerciseIndex },
                 label = "exercise",
-            ) { WorkoutContent(it, actions, innerPadding) }
+            ) { WorkoutContent(it, actions, innerPadding, exerciseRequests) }
         }
     }
 }
@@ -389,6 +467,7 @@ private fun WorkoutContent(
     state: ActiveWorkoutUiState.Success,
     actions: ActiveWorkoutActions,
     contentPadding: PaddingValues,
+    exerciseRequests: ExerciseRequests,
 ) {
     val spacing = MaterialTheme.spacing
     Box(
@@ -409,6 +488,8 @@ private fun WorkoutContent(
                     exercise = state.exercise,
                     onOpenProgress = { actions.onOpenExerciseProgress(state.exercise.exerciseId) },
                     modifier = Modifier.padding(top = spacing.lg, bottom = spacing.sm),
+                    // The last exercise stays; ending the workout is how to drop everything.
+                    onRemove = exerciseRequests.onRemove.takeIf { state.exerciseCount > 1 },
                 )
             }
             item(key = "note-${state.exercise.workoutExerciseId}") {
@@ -452,6 +533,23 @@ private fun WorkoutContent(
                         Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                         Text(stringResource(R.string.workout_add_warm_up))
                     }
+                }
+            }
+            item(key = "add-exercise") {
+                OutlinedButton(
+                    onClick = exerciseRequests.onAdd,
+                    modifier = Modifier
+                        .padding(top = spacing.md)
+                        .fillMaxWidth()
+                        .heightIn(min = Dimens.minTouchTarget),
+                ) {
+                    Icon(
+                        Icons.AutoMirrored.Outlined.PlaylistAdd,
+                        contentDescription = null,
+                        modifier = Modifier.size(ButtonDefaults.IconSize),
+                    )
+                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                    Text(stringResource(R.string.workout_add_exercise))
                 }
             }
         }

@@ -60,6 +60,15 @@ interface WorkoutRepository {
     /** Remembers which exercise is open, so an interrupted session reopens on it. */
     suspend fun setCurrentExercise(workoutId: String, exerciseIndex: Int)
 
+    /**
+     * Adds [exerciseId] after the workout's last exercise and returns the new workout exercise's
+     * id. It gets the sets done last time, ready to complete again, or one empty set if it's new.
+     */
+    suspend fun addExercise(workoutId: String, exerciseId: String): String
+
+    /** Takes an exercise and its sets out of the workout; the exercises after it move up. */
+    suspend fun removeExercise(workoutExerciseId: String)
+
     /** Deletes an in-progress or finished workout with all its sets. */
     suspend fun discardWorkout(workoutId: String)
 

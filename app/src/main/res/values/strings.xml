@@ -199,6 +199,15 @@
     <string name="hold_status_past">+%1$d s past last time</string>
     <string name="workout_all_sets_done">All sets done. Add another set or move on.</string>
     <string name="workout_add_set">Add set</string>
+    <string name="workout_add_exercise">Add exercise</string>
+    <string name="workout_add_exercise_title">Add to this workout</string>
+    <string name="workout_exercise_options">More options for %1$s</string>
+    <string name="workout_remove_exercise">Remove from workout</string>
+    <string name="workout_remove_exercise_title">Remove %1$s?</string>
+    <string name="workout_remove_exercise_body">Its sets in this workout are deleted. Your training day stays the same.</string>
+    <string name="workout_remove_exercise_confirm">Remove</string>
+    <string name="workout_error_add_exercise">Couldn\'t add the exercise. Try again.</string>
+    <string name="workout_error_remove_exercise">Couldn\'t remove the exercise. Try again.</string>
     <string name="workout_add_warm_up">Add warm-up</string>
     <string name="workout_set_type">Set type: %1$s</string>
     <string name="set_type_normal">Normal set</string>

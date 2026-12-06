@@ -80,6 +80,9 @@ interface WorkoutDao {
     @Query("SELECT * FROM workout_sets WHERE id = :id AND deleted_at IS NULL")
     suspend fun getSet(id: String): WorkoutSetEntity?
 
+    @Query("SELECT * FROM workout_exercises WHERE workout_id = :workoutId AND deleted_at IS NULL ORDER BY position")
+    suspend fun getWorkoutExercises(workoutId: String): List<WorkoutExerciseEntity>
+
     @Query(
         """
         SELECT * FROM workout_sets
@@ -176,6 +179,14 @@ interface WorkoutDao {
         """
     )
     suspend fun softDeleteExercisesOfWorkout(workoutId: String, now: Long)
+
+    @Query(
+        """
+        UPDATE workout_sets SET deleted_at = :now, updated_at = :now, sync_state = 'PENDING'
+        WHERE workout_exercise_id = :workoutExerciseId AND deleted_at IS NULL
+        """
+    )
+    suspend fun softDeleteSetsOfExercise(workoutExerciseId: String, now: Long)
 
     // Writes (local changes and, later, rows pulled from the backend)
 

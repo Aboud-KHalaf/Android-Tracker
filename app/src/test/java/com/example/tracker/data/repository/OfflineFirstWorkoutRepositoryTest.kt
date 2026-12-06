@@ -171,6 +171,42 @@ class OfflineFirstWorkoutRepositoryTest {
     }
 
     @Test
+    fun addExercise_appendsItWithLastTimesSets() = runTest {
+        logWorkout(listOf(45.0 to 10, 50.0 to 8))
+        val squatId = exercises.createExercise("Squat", ExerciseType.WEIGHT_REPS)
+        val id = workouts.startWorkout(planId)
+
+        workouts.addExercise(id, squatId)
+        workouts.addExercise(id, benchId)
+
+        val workout = workouts.observeWorkout(id).first()!!
+        assertEquals(listOf("Bench Press", "Plank", "Squat", "Bench Press"), workout.exercises.map { it.exercise.name })
+        assertEquals(listOf(0, 1, 2, 3), workout.exercises.map { it.position })
+        // New to the user: one empty set. Done before: last time's sets, ready to do again.
+        assertEquals(listOf<Double?>(null), workout.exercises[2].sets.map { it.weightKg })
+        assertEquals(listOf(45.0, 50.0), workout.exercises[3].sets.map { it.weightKg })
+        assertTrue(workout.exercises[3].sets.none { it.isCompleted })
+    }
+
+    @Test
+    fun removeExercise_dropsItsSetsAndClosesTheGap() = runTest {
+        val squatId = exercises.createExercise("Squat", ExerciseType.WEIGHT_REPS)
+        val id = workouts.startWorkout(planId)
+        workouts.addExercise(id, squatId)
+        workouts.setCurrentExercise(id, 2)
+        val plank = workouts.observeWorkout(id).first()!!.exercises[1]
+
+        workouts.removeExercise(plank.id)
+
+        val workout = workouts.observeWorkout(id).first()!!
+        assertEquals(listOf("Bench Press", "Squat"), workout.exercises.map { it.exercise.name })
+        assertEquals(listOf(0, 1), workout.exercises.map { it.position })
+        // The open exercise was past the end; it moves to the last one left.
+        assertEquals(1, workout.currentExerciseIndex)
+        assertEquals(2, database.workoutDao().pendingSets().count { it.workoutExerciseId == plank.id && it.sync.deletedAt != null })
+    }
+
+    @Test
     fun weekSummary_andPlanLastDone_reflectFinishedWorkouts() = runTest {
         // FakeTimeProvider starts on Monday 2026-09-28 16:00 UTC; logWorkout adds 2 days each time.
         logWorkout(listOf(40.0 to 10))
