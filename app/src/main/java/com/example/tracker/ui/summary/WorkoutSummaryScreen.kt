@@ -15,7 +15,17 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.EmojiEvents
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import com.example.tracker.ui.common.DestructiveConfirmDialog
+import com.example.tracker.ui.common.ObserveAsEvents
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -70,11 +80,21 @@ fun WorkoutSummaryRoute(
     viewModel: WorkoutSummaryViewModel = viewModel(factory = WorkoutSummaryViewModel.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
+    ObserveAsEvents(viewModel.events) { event ->
+        when (event) {
+            WorkoutSummaryEvent.Deleted -> onBack()
+            is WorkoutSummaryEvent.ShowMessage -> snackbarHostState.showSnackbar(context.getString(event.messageRes))
+        }
+    }
     WorkoutSummaryScreen(
         uiState = uiState,
         onBack = onBack,
         onOpenExerciseProgress = onOpenExerciseProgress,
         onRetry = viewModel::onRetry,
+        onDelete = viewModel::onDeleteWorkout,
+        snackbarHostState = snackbarHostState,
         modifier = modifier,
     )
 }
@@ -88,16 +108,39 @@ fun WorkoutSummaryScreen(
     modifier: Modifier = Modifier,
     onOpenExerciseProgress: (exerciseId: String) -> Unit = {},
     onRetry: () -> Unit = {},
+    onDelete: () -> Unit = {},
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val success = uiState as? WorkoutSummaryUiState.Success
+    var confirmingDelete by rememberSaveable { mutableStateOf(false) }
+    if (confirmingDelete) {
+        DestructiveConfirmDialog(
+            title = stringResource(R.string.summary_delete_title),
+            body = stringResource(R.string.summary_delete_body),
+            confirmLabel = stringResource(R.string.action_delete),
+            onConfirm = {
+                confirmingDelete = false
+                onDelete()
+            },
+            onDismiss = { confirmingDelete = false },
+        )
+    }
     Scaffold(
         modifier = modifier,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text(success?.name ?: stringResource(R.string.summary_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.action_back))
+                    }
+                },
+                actions = {
+                    if (success != null) {
+                        IconButton(onClick = { confirmingDelete = true }) {
+                            Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.summary_delete))
+                        }
                     }
                 },
             )

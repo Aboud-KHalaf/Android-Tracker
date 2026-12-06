@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.toRoute
+import com.example.tracker.R
 import com.example.tracker.TrackerApplication
 import com.example.tracker.core.TimeProvider
 import com.example.tracker.domain.model.PersonalBest
@@ -14,8 +15,10 @@ import com.example.tracker.domain.model.Workout
 import com.example.tracker.domain.repository.WorkoutRepository
 import com.example.tracker.domain.workout.recapOf
 import com.example.tracker.ui.common.SetValueUi
+import com.example.tracker.ui.common.launchCatching
 import com.example.tracker.ui.common.toSetValue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -26,12 +29,14 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 
 /**
  * A finished workout at a glance: time, sets, volume against the previous workout of the same
- * training day, the personal bests it set, and each exercise's sets. State is exposed as [uiState].
+ * training day, the personal bests it set, and each exercise's sets. State is exposed as [uiState];
+ * leaving after a delete and error messages are sent once through [events].
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class WorkoutSummaryViewModel(
@@ -42,6 +47,9 @@ class WorkoutSummaryViewModel(
 ) : ViewModel() {
 
     private val loadAttempt = MutableStateFlow(0)
+
+    private val _events = Channel<WorkoutSummaryEvent>(Channel.BUFFERED)
+    val events: Flow<WorkoutSummaryEvent> = _events.receiveAsFlow()
 
     val uiState: StateFlow<WorkoutSummaryUiState> = loadAttempt
         .flatMapLatest {
@@ -62,6 +70,14 @@ class WorkoutSummaryViewModel(
 
     fun onRetry() {
         loadAttempt.update { it + 1 }
+    }
+
+    /** Deletes the workout with all its sets, then leaves the screen. */
+    fun onDeleteWorkout() {
+        viewModelScope.launchCatching(onError = { _events.send(WorkoutSummaryEvent.ShowMessage(R.string.summary_delete_error)) }) {
+            workoutRepository.discardWorkout(workoutId)
+            _events.send(WorkoutSummaryEvent.Deleted)
+        }
     }
 
     /** The workout of the same training day finished just before this one, if any. */
