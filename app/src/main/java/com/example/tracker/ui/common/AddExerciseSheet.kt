@@ -1,4 +1,4 @@
-package com.example.tracker.ui.plan.components
+package com.example.tracker.ui.common
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -36,14 +36,17 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import com.example.tracker.R
 import com.example.tracker.domain.model.ExerciseType
 import com.example.tracker.domain.model.MuscleGroup
-import com.example.tracker.ui.common.ExerciseTypeSelector
-import com.example.tracker.ui.common.IconAvatar
-import com.example.tracker.ui.common.MuscleGroupSelector
-import com.example.tracker.ui.common.icon
-import com.example.tracker.ui.common.label
-import com.example.tracker.ui.plan.ExerciseOptionUi
 import com.example.tracker.ui.theme.Dimens
 import com.example.tracker.ui.theme.spacing
+
+/** An exercise the user can pick in [AddExerciseSheet]. */
+data class ExerciseOptionUi(
+    val id: String,
+    val name: String,
+    val type: ExerciseType,
+    /** Null when it has none yet; it's asked for before the exercise is added. */
+    val muscleGroup: MuscleGroup? = null,
+)
 
 /**
  * Picks an exercise from the library or creates a new one. Used to add an exercise to the day

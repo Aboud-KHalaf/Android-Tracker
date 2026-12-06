@@ -15,6 +15,7 @@ import com.example.tracker.testing.FakeExerciseRepository
 import com.example.tracker.testing.FakePlanRepository
 import com.example.tracker.testing.FakeWorkoutRepository
 import com.example.tracker.testing.MainDispatcherRule
+import com.example.tracker.ui.common.ExerciseOptionUi
 import com.example.tracker.ui.common.SetValueUi
 import java.time.Instant
 import java.time.LocalDate

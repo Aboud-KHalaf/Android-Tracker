@@ -6,6 +6,7 @@ import com.example.tracker.domain.model.Workout
 import com.example.tracker.domain.model.WorkoutPlan
 import com.example.tracker.domain.model.WorkoutSet
 import com.example.tracker.domain.workout.Supersets
+import com.example.tracker.ui.common.ExerciseOptionUi
 import com.example.tracker.ui.common.toSetValue
 import java.time.ZoneId
 

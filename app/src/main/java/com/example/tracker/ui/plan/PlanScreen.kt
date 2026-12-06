@@ -46,6 +46,7 @@ import com.example.tracker.R
 import com.example.tracker.domain.model.ExerciseConfig
 import com.example.tracker.domain.model.ExerciseType
 import com.example.tracker.domain.model.MuscleGroup
+import com.example.tracker.ui.common.AddExerciseSheet
 import com.example.tracker.ui.common.AnimatedFab
 import com.example.tracker.ui.common.ErrorContent
 import com.example.tracker.ui.common.LoadingContent
@@ -63,7 +64,6 @@ import com.example.tracker.ui.common.mediumDate
 import com.example.tracker.ui.common.moveByKey
 import com.example.tracker.ui.common.rememberAfterNotificationPermission
 import com.example.tracker.ui.common.rememberReorderableListState
-import com.example.tracker.ui.plan.components.AddExerciseSheet
 import com.example.tracker.ui.plan.components.DeletePlanDialog
 import com.example.tracker.ui.plan.components.ExerciseConfigSheet
 import com.example.tracker.ui.plan.components.PlanEmptyState
