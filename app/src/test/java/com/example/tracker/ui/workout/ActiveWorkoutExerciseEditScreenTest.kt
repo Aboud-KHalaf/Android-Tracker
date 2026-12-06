@@ -80,11 +80,40 @@ class ActiveWorkoutExerciseEditScreenTest {
     }
 
     @Test
-    fun theOnlyExercise_cantBeRemoved() {
+    fun emptyWorkout_offersToAddTheFirstExercise() {
+        val added = mutableListOf<String>()
         compose.setContent {
-            TrackerTheme { ActiveWorkoutScreen(uiState = state(exerciseCount = 1), actions = ActiveWorkoutActions()) }
+            TrackerTheme {
+                ActiveWorkoutScreen(
+                    uiState = ActiveWorkoutUiState.Empty("Quick workout", Instant.now()),
+                    actions = ActiveWorkoutActions(exercises = WorkoutExerciseActions(onAdd = { id, _ -> added += id })),
+                    exerciseOptions = listOf(ExerciseOptionUi("squat", "Squat", ExerciseType.WEIGHT_REPS, MuscleGroup.LEGS)),
+                )
+            }
         }
 
-        compose.onNodeWithContentDescription("More options for Bench Press").assertDoesNotExist()
+        compose.onNodeWithText("No exercises yet").assertExists()
+        compose.onNodeWithText("Add exercise").performClick()
+        compose.onNodeWithText("Squat").performClick()
+
+        assertEquals(listOf("squat"), added)
+    }
+
+    @Test
+    fun emptyWorkout_finishingDiscardsIt() {
+        var discarded = 0
+        compose.setContent {
+            TrackerTheme {
+                ActiveWorkoutScreen(
+                    uiState = ActiveWorkoutUiState.Empty("Quick workout", Instant.now()),
+                    actions = ActiveWorkoutActions(onDiscard = { discarded++ }),
+                )
+            }
+        }
+
+        compose.onNodeWithText("Finish").performClick()
+        compose.onNodeWithText("Discard").performClick()
+
+        assertEquals(1, discarded)
     }
 }

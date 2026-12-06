@@ -2,21 +2,27 @@ package com.example.tracker.ui.home
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -71,6 +77,7 @@ fun HomeRoute(
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
     val startWorkout = rememberAfterNotificationPermission(onResult = viewModel::onStartWorkout)
+    val startEmptyWorkout = rememberAfterNotificationPermission(onResult = viewModel::onStartEmptyWorkout)
 
     ObserveAsEvents(viewModel.events) { event ->
         when (event) {
@@ -85,6 +92,7 @@ fun HomeRoute(
         snackbarHostState = snackbarHostState,
         actions = HomeActions(
             onStartWorkout = startWorkout,
+            onStartEmptyWorkout = startEmptyWorkout,
             onResumeWorkout = onOpenWorkout,
             onCreateProgram = viewModel::onCreateProgram,
             onImportProgram = onImportProgram,
@@ -103,6 +111,8 @@ fun HomeRoute(
 /** User actions on Home, grouped so the screen's signature stays readable. */
 data class HomeActions(
     val onStartWorkout: (planId: String) -> Unit = {},
+    /** Starts a workout with this name and no exercises yet. */
+    val onStartEmptyWorkout: (name: String) -> Unit = {},
     val onResumeWorkout: (workoutId: String) -> Unit = {},
     val onCreateProgram: (ProgramSetup) -> Unit = {},
     /** Opens "Import with AI", where an AI chat writes the program. */
@@ -214,6 +224,22 @@ private fun HomeContent(
                     onCreateProgram = onCreateProgramClick,
                     modifier = Modifier.fillMaxWidth(),
                 )
+            }
+            if (state.upNext !is UpNextUi.Resume) {
+                item(key = "empty-workout") {
+                    val name = stringResource(R.string.home_empty_workout_name)
+                    TextButton(
+                        onClick = { actions.onStartEmptyWorkout(name) },
+                        enabled = !state.isStartingWorkout,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = spacing.sm),
+                    ) {
+                        Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                        Text(stringResource(R.string.home_start_empty_workout))
+                    }
+                }
             }
             item(key = "week") {
                 WeekCard(

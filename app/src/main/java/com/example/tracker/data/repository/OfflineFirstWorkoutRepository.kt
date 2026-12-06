@@ -131,6 +131,27 @@ class OfflineFirstWorkoutRepository(
         workoutId
     }
 
+    override suspend fun startEmptyWorkout(name: String): String = database.withTransaction {
+        val trimmed = name.trim()
+        require(trimmed.isNotEmpty()) { "A workout needs a name" }
+        check(workoutDao.getActive() == null) { "A workout is already in progress" }
+        val now = now()
+        val workoutId = ids.newId()
+        workoutDao.upsertWorkouts(
+            listOf(
+                WorkoutEntity(
+                    id = workoutId,
+                    planId = null,
+                    name = trimmed,
+                    startedAt = now,
+                    finishedAt = null,
+                    sync = SyncMetadata.created(now),
+                ),
+            ),
+        )
+        workoutId
+    }
+
     override suspend fun finishWorkout(workoutId: String) {
         val workout = requireWorkout(workoutId)
         check(workout.finishedAt == null) { "Workout $workoutId is already finished" }

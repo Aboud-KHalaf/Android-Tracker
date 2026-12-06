@@ -220,6 +220,22 @@ fun ActiveWorkoutScreen(
     exerciseOptions: List<ExerciseOptionUi> = emptyList(),
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
+    if (uiState is ActiveWorkoutUiState.Empty) {
+        EmptyWorkoutScreen(uiState, actions, exerciseOptions, snackbarHostState, modifier)
+    } else {
+        WorkoutScreen(uiState, actions, exerciseOptions, snackbarHostState, modifier)
+    }
+}
+
+/** The workout with its exercises, one at a time. */
+@Composable
+private fun WorkoutScreen(
+    uiState: ActiveWorkoutUiState,
+    actions: ActiveWorkoutActions,
+    exerciseOptions: List<ExerciseOptionUi>,
+    snackbarHostState: SnackbarHostState,
+    modifier: Modifier,
+) {
     var showEndDialog by rememberSaveable { mutableStateOf(false) }
     var showWorkoutNote by rememberSaveable { mutableStateOf(false) }
     var showAddExercise by rememberSaveable { mutableStateOf(false) }
@@ -307,7 +323,7 @@ fun ActiveWorkoutScreen(
 
 /** The add-exercise sheet while [showAdd]; asks before removing [removeName] while it is set. */
 @Composable
-private fun ExerciseEditDialogs(
+internal fun ExerciseEditDialogs(
     showAdd: Boolean,
     removeName: String?,
     options: List<ExerciseOptionUi>,
@@ -451,6 +467,8 @@ private fun WorkoutStateContent(
             )
 
             ActiveWorkoutUiState.NotFound -> MessageContent(stringResource(R.string.workout_not_found), Modifier.padding(innerPadding))
+            // Shown by EmptyWorkoutScreen instead; only seen for a moment while it takes over.
+            is ActiveWorkoutUiState.Empty -> LoadingContent(Modifier.padding(innerPadding))
             // Moving to the next exercise slides forward; to the previous one, back.
             is ActiveWorkoutUiState.Success -> AnimatedContent(
                 targetState = state,
@@ -488,8 +506,7 @@ private fun WorkoutContent(
                     exercise = state.exercise,
                     onOpenProgress = { actions.onOpenExerciseProgress(state.exercise.exerciseId) },
                     modifier = Modifier.padding(top = spacing.lg, bottom = spacing.sm),
-                    // The last exercise stays; ending the workout is how to drop everything.
-                    onRemove = exerciseRequests.onRemove.takeIf { state.exerciseCount > 1 },
+                    onRemove = exerciseRequests.onRemove,
                 )
             }
             item(key = "note-${state.exercise.workoutExerciseId}") {

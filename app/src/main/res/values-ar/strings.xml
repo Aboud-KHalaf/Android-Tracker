@@ -38,6 +38,10 @@
     <string name="home_title">اليوم</string>
     <string name="home_error_load">تعذّر تحميل تمارينك.</string>
     <string name="home_error_start_workout">تعذّر بدء التمرين. حاول مرة أخرى.</string>
+    <string name="home_start_empty_workout">بدء تمرين فارغ</string>
+    <string name="home_empty_workout_name">تمرين سريع</string>
+    <string name="workout_empty_title">لا توجد تمارين بعد</string>
+    <string name="workout_empty_body">أضف التمارين أثناء التمرين. المؤقّت يعمل بالفعل.</string>
     <string name="home_up_next">التالي</string>
     <string name="home_last_done">آخر مرة %1$s</string>
     <string name="home_never_done">لم يُنفَّذ بعد</string>

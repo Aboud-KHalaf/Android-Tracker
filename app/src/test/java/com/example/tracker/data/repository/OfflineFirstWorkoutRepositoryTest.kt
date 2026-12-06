@@ -171,6 +171,31 @@ class OfflineFirstWorkoutRepositoryTest {
     }
 
     @Test
+    fun startEmptyWorkout_hasNoPlanOrExercisesAndFinishesIntoHistory() = runTest {
+        val id = workouts.startEmptyWorkout("  Quick workout ")
+
+        val workout = workouts.observeActiveWorkout().first()!!
+        assertEquals(id, workout.id)
+        assertEquals("Quick workout", workout.name)
+        assertNull(workout.planId)
+        assertTrue(workout.exercises.isEmpty())
+
+        workouts.addExercise(id, benchId)
+        val set = workouts.observeWorkout(id).first()!!.exercises.single().sets.single()
+        workouts.updateSet(set.id, 60.0, 5, null)
+        workouts.completeSet(set.id)
+        workouts.finishWorkout(id)
+
+        assertEquals(listOf("Quick workout"), workouts.observeHistory().first().map { it.name })
+    }
+
+    @Test(expected = IllegalStateException::class)
+    fun startEmptyWorkout_whileAnotherRuns_fails() = runTest {
+        workouts.startWorkout(planId)
+        workouts.startEmptyWorkout("Quick workout")
+    }
+
+    @Test
     fun addExercise_appendsItWithLastTimesSets() = runTest {
         logWorkout(listOf(45.0 to 10, 50.0 to 8))
         val squatId = exercises.createExercise("Squat", ExerciseType.WEIGHT_REPS)

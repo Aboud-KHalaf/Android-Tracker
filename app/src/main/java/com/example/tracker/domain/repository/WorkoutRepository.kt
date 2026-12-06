@@ -46,6 +46,9 @@ interface WorkoutRepository {
      * number of sets, prefilled from its targets and, where none is set, from last time.
      */
     suspend fun startWorkout(planId: String): String
+
+    /** Starts a workout called [name] with no training day and no exercises yet; returns its id. */
+    suspend fun startEmptyWorkout(name: String): String
     suspend fun finishWorkout(workoutId: String)
 
     /**

@@ -41,7 +41,7 @@ internal object ActiveWorkoutStateMapper {
     ): ActiveWorkoutUiState {
         if (workout == null || !workout.isInProgress) return ActiveWorkoutUiState.NotFound
         val exercises = workout.exercises.sortedBy { it.position }
-        if (exercises.isEmpty()) return ActiveWorkoutUiState.NotFound
+        if (exercises.isEmpty()) return ActiveWorkoutUiState.Empty(workout.name, workout.startedAt)
 
         val index = (selection.exerciseIndex ?: workout.resumeExerciseIndex()).coerceIn(exercises.indices)
         val current = exercises[index]

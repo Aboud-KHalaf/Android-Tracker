@@ -15,6 +15,13 @@ sealed interface ActiveWorkoutUiState {
     /** The workout doesn't exist or has already been finished. */
     data object NotFound : ActiveWorkoutUiState
 
+    /** A workout in progress without exercises yet, such as one started empty. */
+    data class Empty(
+        val workoutName: String,
+        val startedAt: Instant,
+        val isFinishing: Boolean = false,
+    ) : ActiveWorkoutUiState
+
     data class Success(
         val workoutName: String,
         val startedAt: Instant,

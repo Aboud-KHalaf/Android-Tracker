@@ -140,14 +140,29 @@ class ActiveWorkoutExerciseEditTest {
     }
 
     @Test
-    fun removeExercise_keepsTheLastOne() = runTest {
+    fun removingTheLastExercise_leavesTheWorkoutEmpty() = runTest {
         workouts.activeWorkout.value = workouts.activeWorkout.value!!.let { it.copy(exercises = it.exercises.take(1)) }
         val viewModel = createViewModel()
-        val state = collectState(viewModel)
+        collectState(viewModel)
 
         viewModel.onRemoveExercise()
 
-        assertEquals(1, state().exerciseCount)
+        assertEquals(ActiveWorkoutUiState.Empty("Push Day", started), viewModel.uiState.value)
+    }
+
+    @Test
+    fun emptyWorkout_firstExerciseAddedOpensIt() = runTest {
+        workouts.activeWorkout.value = workouts.activeWorkout.value!!.copy(planId = null, exercises = emptyList())
+        workouts.library["squat"] = Exercise("squat", "Squat", ExerciseType.WEIGHT_REPS, MuscleGroup.LEGS)
+        val viewModel = createViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        assertEquals(ActiveWorkoutUiState.Empty("Push Day", started), viewModel.uiState.value)
+
+        viewModel.onAddExercise("squat")
+
+        val state = viewModel.uiState.value as ActiveWorkoutUiState.Success
+        assertEquals("Squat", state.exercise.name)
+        assertEquals(1, state.exerciseCount)
     }
 
     @Test

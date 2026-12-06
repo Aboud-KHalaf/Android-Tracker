@@ -91,7 +91,11 @@ class ActiveWorkoutViewModel(
                 combine(isFinishing, rest, observeBests(), ::Triple),
             ) { workout, (lastTimes, lastNotes), selection, draft, (finishing, rest, bests) ->
                 val state = ActiveWorkoutStateMapper.map(workout, lastTimes, selection, draft, lastNotes, bests)
-                if (state is ActiveWorkoutUiState.Success) state.copy(isFinishing = finishing, rest = rest) else state
+                when (state) {
+                    is ActiveWorkoutUiState.Success -> state.copy(isFinishing = finishing, rest = rest)
+                    is ActiveWorkoutUiState.Empty -> state.copy(isFinishing = finishing)
+                    else -> state
+                }
             }
                 .onStart { emit(ActiveWorkoutUiState.Loading) }
                 .catch { emit(ActiveWorkoutUiState.Error) }
@@ -283,16 +287,18 @@ class ActiveWorkoutViewModel(
         addExercise { exerciseRepository.createExercise(trimmed, type, muscleGroup) }
     }
 
-    /** Takes the open exercise and its sets out of this workout; its neighbour opens instead. */
+    /**
+     * Takes the open exercise and its sets out of this workout; its neighbour opens instead.
+     * Without one left, the workout waits empty for the next exercise to be added.
+     */
     fun onRemoveExercise() {
         val state = uiState.value as? ActiveWorkoutUiState.Success ?: return
-        if (state.exerciseCount <= 1) return
         viewModelScope.launchCatching(onError = { showMessage(R.string.workout_error_remove_exercise) }) {
             draft.value = null
             workoutRepository.removeExercise(state.exercise.workoutExerciseId)
             val target = state.exerciseIndex.coerceAtMost(state.exerciseCount - 2)
-            selection.value = WorkoutSelection(exerciseIndex = target)
-            workoutRepository.setCurrentExercise(workoutId, target)
+            selection.value = WorkoutSelection(exerciseIndex = target.coerceAtLeast(0))
+            if (target >= 0) workoutRepository.setCurrentExercise(workoutId, target)
         }
     }
 
