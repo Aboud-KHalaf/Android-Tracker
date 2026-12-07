@@ -1,5 +1,6 @@
 package com.example.tracker.domain.workout
 
+import com.example.tracker.domain.model.WeightUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -36,5 +37,15 @@ class PlateCalculatorTest {
     @Test
     fun load_otherBar() {
         assertEquals(listOf(10.0, 2.5), PlateCalculator.load(40.0, 15.0)!!.perSideKg)
+    }
+
+    @Test
+    fun load_inPounds_usesPoundPlatesAndBars() {
+        val bar = PlateCalculator.bars(WeightUnit.LB).first()
+        val load = PlateCalculator.load(225.0, bar, PlateCalculator.plates(WeightUnit.LB))!!
+
+        assertEquals(45.0, bar, 0.0)
+        assertEquals(listOf(45.0, 45.0), load.perSideKg)
+        assertEquals(0.0, load.missingKg, 1e-9)
     }
 }

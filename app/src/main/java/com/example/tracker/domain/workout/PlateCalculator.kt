@@ -1,8 +1,12 @@
 package com.example.tracker.domain.workout
 
+import com.example.tracker.domain.model.WeightUnit
 import kotlin.math.roundToLong
 
-/** The plates to put on each side of a bar for a weight; [missingKg] is what the plates can't make. */
+/**
+ * The plates to put on each side of a bar for a weight; [missingKg] is what the plates can't
+ * make. Despite the names, the numbers are in whichever unit the bar and plates were given in.
+ */
 data class PlateLoad(val barKg: Double, val perSideKg: List<Double>, val missingKg: Double) {
     val loadedKg: Double get() = barKg + perSideKg.sum() * 2
 }
@@ -14,6 +18,18 @@ object PlateCalculator {
 
     /** Common bars: men's Olympic, women's Olympic, and a technique bar. */
     val BARS_KG: List<Double> = listOf(20.0, 15.0, 10.0)
+
+    /** A pound gym's usual plates, heaviest first. */
+    val STANDARD_PLATES_LB: List<Double> = listOf(45.0, 35.0, 25.0, 10.0, 5.0, 2.5)
+
+    /** The same bars as [BARS_KG], as pound gyms label them. */
+    val BARS_LB: List<Double> = listOf(45.0, 35.0, 15.0)
+
+    /** The plates for a gym that counts in [unit]. */
+    fun plates(unit: WeightUnit): List<Double> = if (unit == WeightUnit.KG) STANDARD_PLATES_KG else STANDARD_PLATES_LB
+
+    /** The bars for a gym that counts in [unit], the usual one first. */
+    fun bars(unit: WeightUnit): List<Double> = if (unit == WeightUnit.KG) BARS_KG else BARS_LB
 
     /**
      * The heaviest plates first, as many as fit, per side; the same on both sides. Null when

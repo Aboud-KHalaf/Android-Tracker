@@ -45,11 +45,12 @@ import com.example.tracker.R
 import com.example.tracker.domain.model.ExerciseConfig
 import com.example.tracker.domain.model.ExerciseType
 import com.example.tracker.ui.common.IconAvatar
-import com.example.tracker.ui.common.currentLocale
+import com.example.tracker.ui.common.LocalWeightUnit
 import com.example.tracker.ui.common.formatClock
-import com.example.tracker.ui.common.formatWeight
 import com.example.tracker.ui.common.icon
 import com.example.tracker.ui.common.label
+import com.example.tracker.ui.common.pick
+import com.example.tracker.ui.common.weightNumber
 import com.example.tracker.ui.plan.PlanExerciseUi
 
 private val DraggedElevation = 6.dp
@@ -197,11 +198,12 @@ private fun ExerciseOptionsMenu(exercise: PlanExerciseUi, actions: PlanExerciseR
 @Composable
 @ReadOnlyComposable
 fun ExerciseConfig.summary(type: ExerciseType): String {
-    val locale = currentLocale()
     val targets = when (type) {
         ExerciseType.WEIGHT_REPS -> listOfNotNull(
             targetReps?.let { pluralStringResource(R.plurals.target_reps, it, it) },
-            targetWeightKg?.let { stringResource(R.string.target_weight, formatWeight(it, locale)) },
+            targetWeightKg?.let {
+                stringResource(LocalWeightUnit.current.pick(R.string.target_weight, R.string.target_weight_lb), weightNumber(it))
+            },
         )
         ExerciseType.DURATION -> listOfNotNull(
             targetDurationSeconds?.let { stringResource(R.string.target_hold, formatClock(it)) },

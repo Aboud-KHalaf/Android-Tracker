@@ -2,6 +2,7 @@ package com.example.tracker.ui.settings
 
 import com.example.tracker.domain.health.HealthAvailability
 import com.example.tracker.domain.model.ThemeMode
+import com.example.tracker.domain.model.WeightUnit
 import com.example.tracker.domain.reminder.ReminderTime
 import com.example.tracker.domain.reminder.WorkoutReminder
 import com.example.tracker.domain.workout.RestTimes
@@ -21,6 +22,7 @@ data class SettingsUiState(
     val workoutReminderEnabled: Boolean = false,
     val workoutReminderTime: LocalTime = WorkoutReminder.DEFAULT_TIME,
     val restTimes: RestTimes = RestTimes(),
+    val weightUnit: WeightUnit = WeightUnit.KG,
     val health: HealthUi = HealthUi(),
 ) {
     /** Only one of exporting, backing up, restoring or deleting runs at a time. */

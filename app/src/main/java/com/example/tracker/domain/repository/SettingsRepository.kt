@@ -1,6 +1,7 @@
 package com.example.tracker.domain.repository
 
 import com.example.tracker.domain.model.ThemeMode
+import com.example.tracker.domain.model.WeightUnit
 import com.example.tracker.domain.workout.RestTimes
 import java.time.Instant
 import java.time.LocalTime
@@ -36,6 +37,11 @@ interface SettingsRepository {
     val workoutReminderTime: StateFlow<LocalTime>
 
     suspend fun setWorkoutReminderTime(time: LocalTime)
+
+    /** The unit weights are shown and typed in; kilograms by default. */
+    val weightUnit: StateFlow<WeightUnit>
+
+    suspend fun setWeightUnit(unit: WeightUnit)
 
     /** How long to rest between sets and between exercises during a workout. */
     val restTimes: StateFlow<RestTimes>

@@ -961,4 +961,19 @@
     <string name="whats_new_step_number">%1$d.</string>
     <string name="whats_new_try_it">جرّبها</string>
     <string name="whats_new_not_now">ليس الآن</string>
+    <!-- Pounds, for when the weight unit is lb; the kg strings above stay for kilograms and exports. -->
+    <string name="value_lb">%1$s رطل</string>
+    <string name="set_weight_reps_lb">%1$s رطل × %2$d</string>
+    <string name="workout_last_time_weights_lb">%1$s رطل</string>
+    <string name="target_weight_lb">%1$s رطل</string>
+    <string name="improvement_weight_lb">+%1$s رطل</string>
+    <string name="workout_weight_label_lb">الوزن (رطل)</string>
+    <string name="config_weight_lb">الوزن المستهدف (رطل)</string>
+    <string name="workout_decrease_weight_lb">إنقاص الوزن %1$s رطل</string>
+    <string name="workout_increase_weight_lb">زيادة الوزن %1$s رطل</string>
+    <string name="metric_volume_since_lb">حجم الحصة (رطل × تكرارات) منذ %1$s</string>
+    <string name="settings_weight_unit">وحدة الوزن</string>
+    <string name="settings_weight_unit_kg">كيلوغرام (كغ)</string>
+    <string name="settings_weight_unit_lb">رطل (lb)</string>
+    <string name="settings_error_weight_unit">تعذّر تغيير وحدة الوزن. حاول مرة أخرى.</string>
 </resources>

@@ -11,7 +11,8 @@ import com.example.tracker.domain.model.SetImprovement
 @Composable
 @ReadOnlyComposable
 fun SetImprovement.text(): String = when (this) {
-    is SetImprovement.Weight -> stringResource(R.string.improvement_weight, formatWeight(kg, currentLocale()))
+    is SetImprovement.Weight ->
+        stringResource(LocalWeightUnit.current.pick(R.string.improvement_weight, R.string.improvement_weight_lb), weightNumber(kg))
     is SetImprovement.Reps -> pluralStringResource(R.plurals.improvement_reps, reps, reps)
     is SetImprovement.Hold -> stringResource(R.string.improvement_hold, seconds)
 }

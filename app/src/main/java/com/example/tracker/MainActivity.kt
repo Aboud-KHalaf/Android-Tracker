@@ -9,12 +9,14 @@ import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.tracker.ui.AppShortcuts
 import com.example.tracker.ui.TrackerApp
 import com.example.tracker.ui.TrackerAppViewModel
+import com.example.tracker.ui.common.LocalWeightUnit
 import com.example.tracker.ui.splash.installAnimatedSplashScreen
 import com.example.tracker.ui.theme.TrackerTheme
 import com.example.tracker.workout.AndroidActiveWorkoutNotifier
@@ -38,6 +40,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val themeMode by settings.themeMode.collectAsStateWithLifecycle()
             val dynamicColor by settings.dynamicColor.collectAsStateWithLifecycle()
+            val weightUnit by settings.weightUnit.collectAsStateWithLifecycle()
             val darkTheme = themeMode.isDark(systemIsDark = isSystemInDarkTheme())
 
             // Match the status and navigation bar icons to the app's theme, not the device's.
@@ -53,14 +56,16 @@ class MainActivity : ComponentActivity() {
                 val workoutToOpen by appViewModel.workoutToOpen.collectAsStateWithLifecycle()
                 val screenToOpen by appViewModel.screenToOpen.collectAsStateWithLifecycle()
                 val showOnboarding by appViewModel.showOnboarding.collectAsStateWithLifecycle()
-                TrackerApp(
-                    workoutToOpen = workoutToOpen,
-                    onWorkoutOpened = appViewModel::onWorkoutOpened,
-                    screenToOpen = screenToOpen,
-                    onScreenOpened = appViewModel::onScreenOpened,
-                    showOnboarding = showOnboarding,
-                    onOnboardingShown = appViewModel::onOnboardingShown,
-                )
+                CompositionLocalProvider(LocalWeightUnit provides weightUnit) {
+                    TrackerApp(
+                        workoutToOpen = workoutToOpen,
+                        onWorkoutOpened = appViewModel::onWorkoutOpened,
+                        screenToOpen = screenToOpen,
+                        onScreenOpened = appViewModel::onScreenOpened,
+                        showOnboarding = showOnboarding,
+                        onOnboardingShown = appViewModel::onOnboardingShown,
+                    )
+                }
             }
         }
     }

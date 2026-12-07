@@ -54,12 +54,12 @@ import com.example.tracker.domain.model.SetType
 import com.example.tracker.ui.common.currentLocale
 import com.example.tracker.ui.common.formatNumber
 import com.example.tracker.ui.common.formatWeight
+import com.example.tracker.ui.common.pick
 import com.example.tracker.ui.common.text
 import com.example.tracker.ui.theme.Dimens
 import com.example.tracker.ui.theme.spacing
 import com.example.tracker.ui.theme.tabularNumbers
 import com.example.tracker.ui.workout.SetEditorUi
-import com.example.tracker.ui.workout.SetInput
 import com.example.tracker.ui.workout.SetRowUi
 import com.example.tracker.ui.workout.label
 import com.example.tracker.ui.workout.setName
@@ -203,14 +203,15 @@ private fun WeightRepsEditor(
         onShowPlates = { showPlates = true },
     )
     if (showPlates) PlateCalculatorSheet(weightKg = editor.weightKg, onDismiss = { showPlates = false })
-    val step = formatWeight(SetInput.WEIGHT_STEP_KG, currentLocale())
+    val unit = editor.unit
+    val step = formatWeight(unit.step, currentLocale())
     StepperField(
-        label = stringResource(R.string.workout_weight_label),
+        label = stringResource(unit.pick(R.string.workout_weight_label, R.string.workout_weight_label_lb)),
         value = editor.weightText,
         isValid = editor.isWeightValid,
         keyboardType = KeyboardType.Decimal,
-        decreaseDescription = stringResource(R.string.workout_decrease_weight, step),
-        increaseDescription = stringResource(R.string.workout_increase_weight, step),
+        decreaseDescription = stringResource(unit.pick(R.string.workout_decrease_weight, R.string.workout_decrease_weight_lb), step),
+        increaseDescription = stringResource(unit.pick(R.string.workout_increase_weight, R.string.workout_increase_weight_lb), step),
         onValueChange = actions.onWeightChange,
         onDecrease = { actions.onWeightStep(-1) },
         onIncrease = { actions.onWeightStep(1) },

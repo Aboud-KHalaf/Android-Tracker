@@ -12,6 +12,7 @@ import com.example.tracker.domain.model.StatColor
 import com.example.tracker.domain.model.StatEntry
 import com.example.tracker.domain.model.StatIcon
 import com.example.tracker.domain.model.ThemeMode
+import com.example.tracker.domain.model.WeightUnit
 import com.example.tracker.domain.progress.benchHistory
 import com.example.tracker.domain.progress.toSessions
 import com.example.tracker.domain.workout.RestTimes
@@ -115,6 +116,27 @@ class SettingsViewModelTest {
 
         assertEquals(SettingsEvent.ShowMessage(R.string.settings_error_delete_data), viewModel.events.first())
         assertFalse(viewModel.uiState.value.isDeletingData)
+    }
+
+    @Test
+    fun onSelectWeightUnit_savesIt() = runTest {
+        val viewModel = createViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+        viewModel.onSelectWeightUnit(WeightUnit.LB)
+
+        assertEquals(WeightUnit.LB, settings.weightUnit.value)
+        assertEquals(WeightUnit.LB, viewModel.uiState.value.weightUnit)
+    }
+
+    @Test
+    fun onSelectWeightUnit_failure_showsMessage() = runTest {
+        settings.writeError = java.io.IOException("disk")
+        val viewModel = createViewModel()
+
+        viewModel.onSelectWeightUnit(WeightUnit.LB)
+
+        assertEquals(SettingsEvent.ShowMessage(R.string.settings_error_weight_unit), viewModel.events.first())
     }
 
     @Test

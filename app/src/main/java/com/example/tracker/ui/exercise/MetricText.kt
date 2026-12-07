@@ -8,7 +8,9 @@ import androidx.compose.ui.res.stringResource
 import com.example.tracker.R
 import com.example.tracker.domain.progress.ProgressMetric
 import com.example.tracker.domain.progress.TimeRange
+import com.example.tracker.ui.common.LocalWeightUnit
 import com.example.tracker.ui.common.currentLocale
+import com.example.tracker.ui.common.pick
 import com.example.tracker.ui.common.formatClock
 import com.example.tracker.ui.common.formatNumber
 import com.example.tracker.ui.common.shortDate
@@ -35,14 +37,23 @@ internal val ProgressMetric.labelRes: Int
         ProgressMetric.RELATIVE_STRENGTH -> R.string.metric_relative_strength
     }
 
+/** Whether the metric is a weight in kg, shown in the user's weight unit. */
+private val ProgressMetric.isWeight: Boolean
+    get() = this == ProgressMetric.WEIGHT || this == ProgressMetric.ONE_REP_MAX || this == ProgressMetric.VOLUME
+
+/** [value] in the unit it's shown in: weights in the user's unit, the rest as they are. */
+@Composable
+@ReadOnlyComposable
+private fun ProgressMetric.shown(value: Double): Double = if (isWeight) LocalWeightUnit.current.fromKg(value) else value
+
 /** A value with its unit: "50 kg", "24 reps", "1,250 kg" or "0:50". */
 @Composable
 @ReadOnlyComposable
 fun ProgressMetric.valueText(value: Double): String {
-    val number = formatNumber(value, currentLocale())
+    val number = formatNumber(shown(value), currentLocale())
     return when (this) {
         ProgressMetric.WEIGHT, ProgressMetric.ONE_REP_MAX, ProgressMetric.VOLUME ->
-            stringResource(R.string.value_kg, number)
+            stringResource(LocalWeightUnit.current.pick(R.string.value_kg, R.string.value_lb), number)
         ProgressMetric.REPS -> pluralStringResource(R.plurals.value_reps, value.roundToInt(), number)
         ProgressMetric.HOLD -> formatClock(value.roundToInt())
         ProgressMetric.RELATIVE_STRENGTH -> stringResource(R.string.value_bodyweight, formatRatio(value, currentLocale()))
@@ -60,7 +71,7 @@ fun ProgressMetric.axisText(value: Double): String =
     when (this) {
         ProgressMetric.HOLD -> formatClock(value.roundToInt())
         ProgressMetric.RELATIVE_STRENGTH -> formatRatio(value, currentLocale())
-        else -> formatNumber(value, currentLocale())
+        else -> formatNumber(shown(value), currentLocale())
     }
 
 /** A signed change: "+10 kg", "−3 reps", "+5 s", or "No change". */
@@ -86,7 +97,7 @@ fun ProgressMetric.sinceText(since: LocalDate): String {
             ProgressMetric.WEIGHT -> R.string.metric_weight_since
             ProgressMetric.ONE_REP_MAX -> R.string.metric_one_rep_max_since
             ProgressMetric.REPS -> R.string.metric_reps_since
-            ProgressMetric.VOLUME -> R.string.metric_volume_since
+            ProgressMetric.VOLUME -> LocalWeightUnit.current.pick(R.string.metric_volume_since, R.string.metric_volume_since_lb)
             ProgressMetric.HOLD -> R.string.metric_hold_since
             ProgressMetric.RELATIVE_STRENGTH -> R.string.metric_relative_strength_since
         },

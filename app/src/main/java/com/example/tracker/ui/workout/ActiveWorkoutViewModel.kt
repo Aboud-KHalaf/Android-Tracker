@@ -15,6 +15,7 @@ import com.example.tracker.core.TimeProvider
 import com.example.tracker.domain.model.ExerciseType
 import com.example.tracker.domain.model.MuscleGroup
 import com.example.tracker.domain.model.SetType
+import com.example.tracker.domain.model.WeightUnit
 import com.example.tracker.domain.progress.bestValue
 import com.example.tracker.domain.progress.recordSetIds
 import com.example.tracker.domain.repository.ExerciseRepository
@@ -88,12 +89,12 @@ class ActiveWorkoutViewModel(
                 observeLastTimes(),
                 selection,
                 draft,
-                combine(isFinishing, rest, observeBests(), ::Triple),
-            ) { workout, (lastTimes, lastNotes), selection, draft, (finishing, rest, bests) ->
-                val state = ActiveWorkoutStateMapper.map(workout, lastTimes, selection, draft, lastNotes, bests)
+                combine(isFinishing, rest, observeBests(), settingsRepository.weightUnit, ::Extras),
+            ) { workout, (lastTimes, lastNotes), selection, draft, extras ->
+                val state = ActiveWorkoutStateMapper.map(workout, lastTimes, selection, draft, lastNotes, extras.bests, extras.unit)
                 when (state) {
-                    is ActiveWorkoutUiState.Success -> state.copy(isFinishing = finishing, rest = rest)
-                    is ActiveWorkoutUiState.Empty -> state.copy(isFinishing = finishing)
+                    is ActiveWorkoutUiState.Success -> state.copy(isFinishing = extras.isFinishing, rest = extras.rest)
+                    is ActiveWorkoutUiState.Empty -> state.copy(isFinishing = extras.isFinishing)
                     else -> state
                 }
             }
@@ -127,14 +128,14 @@ class ActiveWorkoutViewModel(
 
     fun onRepsTextChange(text: String) = editActive { it.copy(repsText = text) }
 
-    fun onWeightStep(steps: Int) = editActive { it.copy(weightText = SetInput.stepWeight(it.weightText, steps)) }
+    fun onWeightStep(steps: Int) = editActive { it.copy(weightText = SetInput.stepWeight(it.weightText, steps, unit())) }
 
     fun onRepsStep(steps: Int) = editActive { it.copy(repsText = SetInput.stepReps(it.repsText, steps)) }
 
     /** Fills the active set with the weight and reps of the same set last time. */
     fun onUseLastTime() {
         val last = activeSet()?.lastTime as? SetValueUi.WeightReps ?: return
-        editActive { it.copy(weightText = SetInput.formatWeight(last.weightKg), repsText = SetInput.formatReps(last.reps)) }
+        editActive { it.copy(weightText = SetInput.formatWeight(last.weightKg, unit()), repsText = SetInput.formatReps(last.reps)) }
     }
 
     /** Starts, pauses or resumes the active hold's timer. */
@@ -336,7 +337,7 @@ class ActiveWorkoutViewModel(
             ?.takeIf { it.endsAt.isAfter(time.now()) }
             ?.let { restAlarm.schedule(workoutId, it.kind, it.endsAt) }
         val pending = draft.value as? SetDraft.WeightReps ?: return
-        val values = completedValues(SetEditorUi.WeightReps(pending.weightText, pending.repsText)) ?: return
+        val values = completedValues(SetEditorUi.WeightReps(pending.weightText, pending.repsText, unit())) ?: return
         viewModelScope.launchCatching(onError = {}) {
             workoutRepository.updateSet(pending.setId, values.weightKg, values.reps, values.durationSeconds)
         }
@@ -417,7 +418,7 @@ class ActiveWorkoutViewModel(
         val pending = draft.value ?: return
         draft.value = null
         val values = when (pending) {
-            is SetDraft.WeightReps -> completedValues(SetEditorUi.WeightReps(pending.weightText, pending.repsText))
+            is SetDraft.WeightReps -> completedValues(SetEditorUi.WeightReps(pending.weightText, pending.repsText, unit()))
             is SetDraft.Hold -> completedValues(SetEditorUi.Duration(pending.bankedSeconds, pending.runningSince, null))
         } ?: return
         workoutRepository.updateSet(pending.setId, values.weightKg, values.reps, values.durationSeconds)
@@ -435,6 +436,17 @@ class ActiveWorkoutViewModel(
     }
 
     private data class SetValues(val weightKg: Double?, val reps: Int?, val durationSeconds: Int?)
+
+    /** State that shapes the screen besides the workout and what the user is typing. */
+    private data class Extras(
+        val isFinishing: Boolean,
+        val rest: RestUi?,
+        val bests: Map<String, Double?>,
+        val unit: WeightUnit,
+    )
+
+    /** The unit weights are typed in; typed text is read in it. */
+    private fun unit(): WeightUnit = settingsRepository.weightUnit.value
 
     private fun currentSets(): List<SetRowUi> =
         (uiState.value as? ActiveWorkoutUiState.Success)?.sets.orEmpty()
